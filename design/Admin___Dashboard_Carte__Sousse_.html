@@ -1,0 +1,546 @@
+<!DOCTYPE html><html lang="fr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin — Dashboard Carte (Sousse) | EcoSousse IoT</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="3f0e47a1650a7ef0===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'eco-green': '#16A34A',
+        'on-eco-green': '#002109',
+        'eco-green-container': '#C5FFC8',
+        'on-eco-green-container': '#002109',
+        'warning-yellow': '#EAB308',
+        'on-warning-yellow': '#251A00',
+        'warning-container': '#FFEFD3',
+        'on-warning-container': '#3F2E00',
+        'critical-red': '#DC2626',
+        'on-critical-red': '#FFFFFF',
+        'critical-container': '#FFEDEA',
+        'on-critical-container': '#410002',
+        'smart-accent': '#0EA5E9',
+        'on-smart-accent': '#001E2F',
+        'smart-accent-container': '#E5F2FF',
+        'on-smart-accent-container': '#001E2F',
+        'navy-sidebar': '#0F172A',
+        'on-navy-sidebar': '#F8FAFC',
+        'canvas-bg': '#F8FAFC',
+        'light-primary': '#006E2D',
+        'light-on-primary': '#FFFFFF',
+        'light-secondary': '#006591',
+        'light-on-secondary': '#FFFFFF',
+        'light-surface': '#F8FAFC',
+        'light-surface-container': '#FFFFFF',
+        'light-surface-container-low': '#F1F5F9',
+        'light-surface-container-high': '#E2E8F0',
+        'light-on-surface': '#0F172A',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#CBD5E1',
+        'light-outline-variant': '#E2E8F0',
+        'dark-primary': '#43C265',
+        'dark-on-primary': '#002109',
+        'dark-secondary': '#34B5FA',
+        'dark-on-secondary': '#001E2F',
+        'dark-surface': '#0F172A',
+        'dark-surface-container': '#1E293B',
+        'dark-surface-container-low': '#131B2E',
+        'dark-surface-container-high': '#283044',
+        'dark-on-surface': '#F8FAFC',
+        'dark-on-surface-variant': '#94A3B8',
+        'dark-outline': '#334155',
+        'dark-outline-variant': '#1E293B',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    [hidden] { display: none !important; }
+    @keyframes fire-pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.12); }
+    }
+    .fire-marker-pulse {
+      animation: fire-pulse 1.1s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+  <div class="min-h-screen flex bg-light-surface dark:bg-dark-surface">
+    <!-- Sidebar Admin -->
+    <aside id="admin-sidebar" class="min-h-screen w-64 shrink-0 bg-navy-sidebar text-on-navy-sidebar flex flex-col justify-between border-r border-dark-outline-variant transition-transform duration-surface-enter">
+      <div class="p-gutter-lg flex flex-col gap-gutter-xl">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-md">
+            <div class="w-10 h-10 rounded-md bg-eco-green flex items-center justify-center text-on-eco-green shrink-0">
+              <i data-lucide="recycle" class="w-5 h-5" aria-hidden="true"></i>
+            </div>
+            <div>
+              <p class="font-headline text-title-md text-on-navy-sidebar" data-design-text-token="title-md">EcoSousse</p>
+              <p class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Smart City IoT</p>
+            </div>
+          </div>
+          <button type="button" id="sidebar-collapse-btn" aria-label="Replier la barre latérale" class="p-gutter-sm rounded-sm text-dark-on-surface-variant hover:text-on-navy-sidebar hover:bg-dark-surface-container">
+            <i data-lucide="panel-left-close" class="w-4 h-4" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        <nav aria-label="Navigation principale" class="flex flex-col gap-gutter-xs">
+          <a href="#carte" class="flex items-center gap-gutter-md px-gutter-md py-gutter-md rounded-md bg-light-primary text-light-on-primary">
+            <i data-lucide="map" class="w-5 h-5 shrink-0" aria-hidden="true"></i>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Dashboard Carte</span>
+          </a>
+          <a href="#alertes" class="flex items-center justify-between gap-gutter-md px-gutter-md py-gutter-md rounded-md text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-on-navy-sidebar">
+            <span class="flex items-center gap-gutter-md">
+              <i data-lucide="bell-ring" class="w-5 h-5 shrink-0" aria-hidden="true"></i>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Centre d&#39;alertes</span>
+            </span>
+            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" class="inline-flex items-center justify-center min-w-[24px] h-6 px-gutter-sm rounded-full bg-critical-red text-on-critical-red tabular-nums">
+              <span class="font-label text-label-sm" data-design-text-token="label-sm">4</span>
+            </span>
+          </a>
+          <a href="#tournees" class="flex items-center gap-gutter-md px-gutter-md py-gutter-md rounded-md text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-on-navy-sidebar">
+            <i data-lucide="route" class="w-5 h-5 shrink-0" aria-hidden="true"></i>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Tournées optimales</span>
+          </a>
+          <a href="#bacs" class="flex items-center gap-gutter-md px-gutter-md py-gutter-md rounded-md text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-on-navy-sidebar">
+            <i data-lucide="trash-2" class="w-5 h-5 shrink-0" aria-hidden="true"></i>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Gestion des bacs</span>
+          </a>
+          <a href="#chauffeurs" class="flex items-center gap-gutter-md px-gutter-md py-gutter-md rounded-md text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-on-navy-sidebar">
+            <i data-lucide="truck" class="w-5 h-5 shrink-0" aria-hidden="true"></i>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Chauffeurs &amp; camions</span>
+          </a>
+          <a href="#signalements" class="flex items-center gap-gutter-md px-gutter-md py-gutter-md rounded-md text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-on-navy-sidebar">
+            <i data-lucide="message-square-warning" class="w-5 h-5 shrink-0" aria-hidden="true"></i>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Signalements</span>
+          </a>
+          <a href="#kpis" class="flex items-center gap-gutter-md px-gutter-md py-gutter-md rounded-md text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-on-navy-sidebar">
+            <i data-lucide="bar-chart-3" class="w-5 h-5 shrink-0" aria-hidden="true"></i>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Indicateurs KPI</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="p-gutter-lg border-t border-dark-outline-variant flex items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm">
+          <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" class="inline-block w-2.5 h-2.5 rounded-full bg-eco-green"></span>
+          <span class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Socket.IO • Temps réel</span>
+        </div>
+        <span class="font-mono text-mono-md text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-md">14:10</span>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Header -->
+      <header class="h-16 px-gutter-xl bg-light-surface-container dark:bg-dark-surface-container border-b border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between gap-gutter-lg">
+        <div class="flex items-center gap-gutter-md flex-1 max-w-md">
+          <div class="relative w-full">
+            <i data-lucide="search" class="w-4 h-4 text-light-on-surface-variant dark:text-dark-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true"></i>
+            <input id="admin-search" type="search" placeholder="Rechercher un bac (ex: BIN-014) ou quartier..." class="w-full pl-10 pr-gutter-md py-gutter-sm rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline dark:border-dark-outline text-body-md text-light-on-surface dark:text-dark-on-surface focus:outline-none focus:ring-2 focus:ring-smart-accent">
+          </div>
+        </div>
+
+        <div class="flex items-center gap-gutter-md">
+          <button type="button" id="theme-toggle-btn" aria-label="Basculer le mode clair ou sombre" class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline dark:border-dark-outline text-light-on-surface dark:text-dark-on-surface hover:border-smart-accent">
+            <i data-lucide="moon" class="w-4 h-4" aria-hidden="true"></i>
+          </button>
+
+          <button type="button" aria-label="Alertes temps réel (4 actives)" class="relative inline-flex items-center justify-center w-10 h-10 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline dark:border-dark-outline text-light-on-surface dark:text-dark-on-surface hover:border-smart-accent">
+            <i data-lucide="bell" class="w-4 h-4" aria-hidden="true"></i>
+            <span class="absolute -top-1.5 -right-1.5 inline-flex items-center justify-center min-w-[20px] h-5 px-1 rounded-full bg-critical-red text-on-critical-red font-label text-label-sm tabular-nums" data-design-text-token="label-sm">4</span>
+          </button>
+
+          <div class="flex items-center gap-gutter-sm pl-gutter-md border-l border-light-outline-variant dark:border-dark-outline-variant">
+            <div class="w-9 h-9 rounded-full bg-light-secondary text-light-on-secondary flex items-center justify-center font-label text-label-md" data-design-text-token="label-md">NM</div>
+            <div class="hidden xl:block">
+              <p class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Nadia Mansouri</p>
+              <p class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">Municipalité de Sousse</p>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Priority Fire Alert Banner -->
+      <div role="alert" data-component-id="alert-error" data-component-type="alert" data-component-variant="error" class="mx-gutter-xl mt-gutter-lg flex items-center justify-between gap-gutter-md px-gutter-lg py-gutter-md rounded-md bg-critical-red text-on-critical-red">
+        <div class="flex items-center gap-gutter-md">
+          <i data-lucide="flame" class="w-5 h-5 shrink-0" aria-hidden="true"></i>
+          <span class="font-label text-label-lg" data-design-text-token="label-lg">Alerte incendie prioritaire : BIN-019 (Médina Bab Bhar) — 58,4 °C (+3,4 °C/min)</span>
+        </div>
+        <button type="button" id="focus-fire-btn" class="px-gutter-md py-gutter-xs rounded-sm bg-light-surface-container text-light-on-surface font-label text-label-md hover:opacity-90">
+          <span data-design-text-token="label-md">Localiser</span>
+        </button>
+      </div>
+
+      <!-- KPI Counters Strip -->
+      <section aria-label="Compteurs des bacs" class="px-gutter-xl pt-gutter-lg grid grid-cols-5 gap-gutter-md">
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant rounded-md p-gutter-md shadow-sm">
+          <header class="flex items-center justify-between gap-gutter-sm mb-gutter-xs">
+            <h2 class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-md">Total bacs</h2>
+            <i data-lucide="layers" class="w-4 h-4 text-smart-accent" aria-hidden="true"></i>
+          </header>
+          <p class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="headline-lg">25</p>
+        </article>
+
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant rounded-md p-gutter-md shadow-sm">
+          <header class="flex items-center justify-between gap-gutter-sm mb-gutter-xs">
+            <h2 class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-md">Verts (&lt; 50 %)</h2>
+            <i data-lucide="check-circle" class="w-4 h-4 text-eco-green" aria-hidden="true"></i>
+          </header>
+          <p class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="headline-lg">12</p>
+        </article>
+
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant rounded-md p-gutter-md shadow-sm">
+          <header class="flex items-center justify-between gap-gutter-sm mb-gutter-xs">
+            <h2 class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-md">Jaunes (50-79 %)</h2>
+            <i data-lucide="alert-triangle" class="w-4 h-4 text-warning-yellow" aria-hidden="true"></i>
+          </header>
+          <p class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="headline-lg">7</p>
+        </article>
+
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant rounded-md p-gutter-md shadow-sm">
+          <header class="flex items-center justify-between gap-gutter-sm mb-gutter-xs">
+            <h2 class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-md">Rouges (≥ 80 %)</h2>
+            <i data-lucide="alert-octagon" class="w-4 h-4 text-critical-red" aria-hidden="true"></i>
+          </header>
+          <p class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="headline-lg">5</p>
+        </article>
+
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-critical-container border border-critical-red rounded-md p-gutter-md shadow-sm">
+          <header class="flex items-center justify-between gap-gutter-sm mb-gutter-xs">
+            <h2 class="font-label text-label-md text-on-critical-container" data-design-text-token="label-md">Alertes feu</h2>
+            <i data-lucide="flame" class="w-4 h-4 text-critical-red" aria-hidden="true"></i>
+          </header>
+          <p class="font-headline text-headline-lg text-on-critical-container tabular-nums" data-design-text-token="headline-lg">1</p>
+        </article>
+      </section>
+
+      <!-- Filters Bar -->
+      <section aria-label="Filtres de la carte" class="px-gutter-xl pt-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex flex-wrap items-center gap-gutter-sm">
+          <select id="filter-status" aria-label="Filtrer par statut" class="px-gutter-md py-gutter-sm rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
+            <option value="ALL">Tous les statuts (25)</option>
+            <option value="FIRE">Alerte incendie (1)</option>
+            <option value="CRITICAL">Critique ≥ 80 % (5)</option>
+            <option value="WARNING">À surveiller 50-79 % (7)</option>
+            <option value="OK">Disponible &lt; 50 % (12)</option>
+          </select>
+
+          <select id="filter-district" aria-label="Filtrer par quartier" class="px-gutter-md py-gutter-sm rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
+            <option value="ALL">Tous les quartiers de Sousse</option>
+            <option value="Centre">Centre &amp; Av. Bourguiba</option>
+            <option value="Medina">Médina de Sousse</option>
+            <option value="Boujaafar">Corniche Boujaafar</option>
+            <option value="Khezama">Khezama Est / Ouest</option>
+            <option value="Sahloul">Sahloul</option>
+          </select>
+
+          <label class="inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline cursor-pointer">
+            <input type="checkbox" id="filter-battery" class="rounded-sm text-light-primary focus:ring-smart-accent">
+            <i data-lucide="battery-warning" class="w-4 h-4 text-warning-yellow" aria-hidden="true"></i>
+            <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Batterie faible (&lt; 3,6 V)</span>
+          </label>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+          <i data-lucide="map-pin" class="w-4 h-4 text-light-primary" aria-hidden="true"></i>
+          <span class="font-body text-body-md" data-design-text-token="body-md">Sousse, Tunisie (35.8256° N, 10.6369° E)</span>
+        </div>
+      </section>
+
+      <!-- Map + Side Detail Panel -->
+      <main class="flex-1 p-gutter-xl pt-gutter-md grid grid-cols-12 gap-gutter-lg items-stretch">
+        <!-- Interactive Sousse Map Canvas -->
+        <div class="col-span-8 relative rounded-md border border-light-outline dark:border-dark-outline bg-light-surface-container-low dark:bg-dark-surface-container-low overflow-hidden min-h-[540px]">
+          <!-- Vector Map of Sousse Coastline & Streets -->
+          <svg viewBox="0 0 800 540" class="w-full h-full object-cover" role="img" aria-label="Carte des 25 bacs IoT autour de Sousse">
+            <!-- Urban land background -->
+            <rect width="800" height="540" fill="#F1F5F9"></rect>
+            <!-- Gulf of Hammamet Sea on East -->
+            <path d="M 620 0 Q 645 140 675 260 T 720 540 L 800 540 L 800 0 Z" fill="#E5F2FF"></path>
+            <path d="M 620 0 Q 645 140 675 260 T 720 540" fill="none" stroke="#0EA5E9" stroke-width="2" stroke-opacity="0.45"></path>
+            <!-- Green parks (Boujaafar / Medina gardens) -->
+            <rect x="460" y="130" width="95" height="60" rx="12" fill="#C5FFC8" fill-opacity="0.65"></rect>
+            <rect x="210" y="290" width="110" height="75" rx="12" fill="#C5FFC8" fill-opacity="0.5"></rect>
+            <!-- Major Roads of Sousse -->
+            <path d="M 60 80 L 635 165" stroke="#CBD5E1" stroke-width="7" stroke-linecap="round"></path>
+            <path d="M 90 250 L 665 275" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round"></path>
+            <path d="M 90 250 L 665 275" stroke="#CBD5E1" stroke-width="2" stroke-dasharray="6 6"></path>
+            <path d="M 380 30 L 420 510" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round"></path>
+            <path d="M 180 410 L 690 420" stroke="#CBD5E1" stroke-width="6" stroke-linecap="round"></path>
+            <path d="M 555 20 L 650 490" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"></path>
+            <!-- Medina Enclosure -->
+            <polygon points="480,310 580,300 600,395 495,405" fill="#E2E8F0" stroke="#94A3B8" stroke-width="2"></polygon>
+            <!-- District Labels -->
+            <text x="145" y="115" fill="#475569" font-family="Inter, sans-serif" font-size="13" font-weight="600">Khezama</text>
+            <text x="155" y="345" fill="#475569" font-family="Inter, sans-serif" font-size="13" font-weight="600">Sahloul</text>
+            <text x="510" y="235" fill="#475569" font-family="Inter, sans-serif" font-size="13" font-weight="600">Boujaafar</text>
+            <text x="505" y="360" fill="#0F172A" font-family="Inter, sans-serif" font-size="13" font-weight="700">Médina</text>
+            <text x="680" y="200" fill="#006591" font-family="Inter, sans-serif" font-size="12" font-weight="600">Mer Méditerranée</text>
+          </svg>
+
+          <!-- Interactive Bin Markers Layer -->
+          <div id="map-markers-layer" class="absolute inset-0"></div>
+
+          <!-- Map Legend -->
+          <div class="absolute bottom-4 left-4 bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant rounded-md px-gutter-md py-gutter-sm shadow-sm flex items-center gap-gutter-lg">
+            <span class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-sm">
+              <span class="w-3 h-3 rounded-full bg-eco-green"></span> &lt; 50 %
+            </span>
+            <span class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-sm">
+              <span class="w-3 h-3 rounded-full bg-warning-yellow"></span> 50-79 %
+            </span>
+            <span class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-sm">
+              <span class="w-3 h-3 rounded-full bg-critical-red"></span> ≥ 80 %
+            </span>
+            <span class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-critical-red" data-design-text-token="label-sm">
+              <i data-lucide="flame" class="w-3.5 h-3.5" aria-hidden="true"></i> Incendie
+            </span>
+          </div>
+        </div>
+
+        <!-- Side Panel: Selected Bin Details -->
+        <aside aria-label="Détails du bac sélectionné" class="col-span-4 bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant rounded-md p-gutter-xl flex flex-col justify-between gap-gutter-lg shadow-sm">
+          <div class="flex flex-col gap-gutter-lg">
+            <div class="flex items-start justify-between gap-gutter-sm">
+              <div>
+                <div class="flex items-center gap-gutter-sm mb-gutter-xs">
+                  <h2 id="panel-bin-id" class="font-mono text-headline-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-md">BIN-014</h2>
+                  <span id="panel-status-badge" data-component-id="badge-error" data-component-type="badge" data-component-variant="error" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-critical-container text-on-critical-container">
+                    <i data-lucide="alert-octagon" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                    <span class="font-label text-label-sm" data-design-text-token="label-sm">Critique</span>
+                  </span>
+                </div>
+                <p id="panel-bin-address" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-md">Av. Habib Bourguiba, Centre Sousse</p>
+              </div>
+            </div>
+
+            <!-- Fill Gauge -->
+            <div class="p-gutter-md rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+              <div class="flex items-center justify-between mb-gutter-sm">
+                <span class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-md">Taux de remplissage</span>
+                <span id="panel-fill-pct" class="font-headline text-headline-md text-on-critical-container dark:text-dark-on-surface tabular-nums" data-design-text-token="headline-md">84 %</span>
+              </div>
+              <div class="w-full h-3 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high overflow-hidden">
+                <div id="panel-fill-bar" class="h-full bg-critical-red rounded-full transition-colors duration-state-change" style="width: 84%"></div>
+              </div>
+            </div>
+
+            <!-- Telemetry Metrics Grid -->
+            <div class="grid grid-cols-2 gap-gutter-md">
+              <div class="p-gutter-md rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low">
+                <div class="flex items-center gap-gutter-xs text-light-on-surface-variant dark:text-dark-on-surface-variant mb-gutter-xs">
+                  <i data-lucide="thermometer" class="w-4 h-4 text-warning-yellow" aria-hidden="true"></i>
+                  <span class="font-label text-label-sm" data-design-text-token="label-sm">Température</span>
+                </div>
+                <p id="panel-temp" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="title-md">36,2 °C</p>
+                <p id="panel-temp-delta" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="label-sm">+1,1 °C / min</p>
+              </div>
+
+              <div class="p-gutter-md rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low">
+                <div class="flex items-center gap-gutter-xs text-light-on-surface-variant dark:text-dark-on-surface-variant mb-gutter-xs">
+                  <i data-lucide="battery-charging" class="w-4 h-4 text-eco-green" aria-hidden="true"></i>
+                  <span class="font-label text-label-sm" data-design-text-token="label-sm">Batterie ESP32</span>
+                </div>
+                <p id="panel-battery" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="title-md">3,82 V</p>
+                <p id="panel-last-seen" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="label-sm">Reçu à 14:10</p>
+              </div>
+            </div>
+
+            <!-- 24h Mini Chart -->
+            <div>
+              <div class="flex items-center justify-between mb-gutter-sm">
+                <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Historique remplissage (24 h)</span>
+                <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">Capteur ultrason</span>
+              </div>
+              <div class="p-gutter-md rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+                <svg viewBox="0 0 280 90" class="w-full h-24" role="img" aria-label="Évolution du remplissage sur 24 heures">
+                  <line x1="0" y1="22" x2="280" y2="22" stroke="#DC2626" stroke-width="1" stroke-dasharray="4 4" stroke-opacity="0.5"></line>
+                  <path d="M 0 72 L 40 68 L 80 60 L 120 52 L 160 44 L 200 32 L 240 22 L 280 14 L 280 90 L 0 90 Z" fill="#0EA5E9" fill-opacity="0.16"></path>
+                  <path d="M 0 72 L 40 68 L 80 60 L 120 52 L 160 44 L 200 32 L 240 22 L 280 14" fill="none" stroke="#0EA5E9" stroke-width="2.5" stroke-linecap="round"></path>
+                  <circle cx="280" cy="14" r="4" fill="#DC2626"></circle>
+                </svg>
+                <div class="flex justify-between font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
+                  <span data-design-text-token="label-sm">14:00 (J-1)</span>
+                  <span data-design-text-token="label-sm">02:00</span>
+                  <span data-design-text-token="label-sm">14:10</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Primary Action -->
+          <div class="flex flex-col gap-gutter-sm pt-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant">
+            <button id="add-route-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm min-h-[48px] px-gutter-xl py-gutter-md rounded-md bg-light-primary text-light-on-primary hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-smart-accent transition-opacity duration-state-change">
+              <i data-lucide="plus-circle" class="w-5 h-5" aria-hidden="true"></i>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Ajouter à la tournée</span>
+            </button>
+            <p id="route-feedback" class="hidden font-label text-label-sm text-light-primary text-center" data-design-text-token="label-sm">Bac ajouté à la tournée optimale #T-205</p>
+          </div>
+        </aside>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const bins = [
+      { id: 'BIN-014', district: 'Centre', address: 'Av. Habib Bourguiba, Centre Sousse', fill: 84, temp: 36.2, delta: '+1,1 °C / min', battery: 3.82, time: '14:10', status: 'CRITICAL', x: 58, y: 50 },
+      { id: 'BIN-019', district: 'Medina', address: 'Médina Bab Bhar, Rue de France', fill: 91, temp: 58.4, delta: '+3,4 °C / min', battery: 3.74, time: '14:11', status: 'FIRE', x: 67, y: 65 },
+      { id: 'BIN-003', district: 'Boujaafar', address: 'Corniche Boujaafar Nord', fill: 82, temp: 29.1, delta: '+0,1 °C / min', battery: 3.91, time: '14:08', status: 'CRITICAL', x: 74, y: 34 },
+      { id: 'BIN-007', district: 'Khezama', address: 'Boulevard du 14 Janvier, Khezama', fill: 28, temp: 24.5, delta: '0,0 °C / min', battery: 4.05, time: '14:09', status: 'OK', x: 30, y: 24 },
+      { id: 'BIN-011', district: 'Sahloul', address: 'Avenue Yasser Arafat, Sahloul 2', fill: 66, temp: 27.8, delta: '+0,2 °C / min', battery: 3.51, time: '14:05', status: 'WARNING', x: 26, y: 64 },
+      { id: 'BIN-022', district: 'Centre', address: 'Place Farhat Hached, Gare', fill: 42, temp: 25.4, delta: '0,0 °C / min', battery: 3.98, time: '14:07', status: 'OK', x: 51, y: 44 },
+      { id: 'BIN-008', district: 'Khezama', address: 'Rue de l’Environnement, Khezama', fill: 73, temp: 28.0, delta: '+0,1 °C / min', battery: 3.45, time: '14:02', status: 'WARNING', x: 40, y: 20 },
+      { id: 'BIN-016', district: 'Medina', address: 'Souk El Caïd, Médina Sud', fill: 88, temp: 31.2, delta: '+0,3 °C / min', battery: 3.88, time: '14:09', status: 'CRITICAL', x: 64, y: 74 },
+      { id: 'BIN-025', district: 'Sahloul', address: 'Clinique Sahloul, Rond-point', fill: 31, temp: 23.9, delta: '0,0 °C / min', battery: 4.10, time: '14:06', status: 'OK', x: 18, y: 72 },
+      { id: 'BIN-012', district: 'Boujaafar', address: 'Plage Boujaafar Sud', fill: 58, temp: 26.7, delta: '+0,1 °C / min', battery: 3.90, time: '14:04', status: 'WARNING', x: 78, y: 49 }
+    ];
+
+    let selectedId = 'BIN-014';
+
+    function markerColorClass(status) {
+      if (status === 'FIRE' || status === 'CRITICAL') return 'bg-critical-red text-on-critical-red';
+      if (status === 'WARNING') return 'bg-warning-yellow text-on-warning-yellow';
+      return 'bg-eco-green text-on-eco-green';
+    }
+
+    function renderMarkers() {
+      const layer = document.getElementById('map-markers-layer');
+      const statusFilter = document.getElementById('filter-status').value;
+      const districtFilter = document.getElementById('filter-district').value;
+      const batteryFilter = document.getElementById('filter-battery').checked;
+      const query = document.getElementById('admin-search').value.trim().toLowerCase();
+
+      const filtered = bins.filter(b => {
+        if (statusFilter !== 'ALL' && b.status !== statusFilter) return false;
+        if (districtFilter !== 'ALL' && b.district !== districtFilter) return false;
+        if (batteryFilter && b.battery >= 3.6) return false;
+        if (query && !b.id.toLowerCase().includes(query) && !b.address.toLowerCase().includes(query)) return false;
+        return true;
+      });
+
+      layer.innerHTML = filtered.map(b => {
+        const isSelected = b.id === selectedId;
+        const isFire = b.status === 'FIRE';
+        const ring = isSelected ? 'ring-4 ring-smart-accent scale-110' : 'ring-2 ring-light-surface-container';
+        const pulse = isFire ? 'fire-marker-pulse' : '';
+        const icon = isFire ? 'flame' : (b.status === 'CRITICAL' ? 'alert-octagon' : (b.status === 'WARNING' ? 'alert-triangle' : 'trash-2'));
+        return `
+          <button
+            type="button"
+            onclick="selectBin('${b.id}')"
+            style="left: ${b.x}%; top: ${b.y}%;"
+            aria-label="${b.id} — ${b.fill} %"
+            class="absolute -translate-x-1/2 -translate-y-1/2 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full shadow-md ${markerColorClass(b.status)} ${ring} ${pulse} transition-transform duration-state-change"
+          >
+            <i data-lucide="${icon}" class="w-3.5 h-3.5" aria-hidden="true"></i>
+            <span class="font-mono text-label-sm tabular-nums">${b.fill}%</span>
+          </button>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function selectBin(id) {
+      selectedId = id;
+      const bin = bins.find(b => b.id === id);
+      if (!bin) return;
+      document.getElementById('panel-bin-id').textContent = bin.id;
+      document.getElementById('panel-bin-address').textContent = bin.address;
+      document.getElementById('panel-fill-pct').textContent = bin.fill + ' %';
+      document.getElementById('panel-fill-bar').style.width = bin.fill + '%';
+      document.getElementById('panel-temp').textContent = bin.temp.toFixed(1).replace('.', ',') + ' °C';
+      document.getElementById('panel-temp-delta').textContent = bin.delta;
+      document.getElementById('panel-battery').textContent = bin.battery.toFixed(2).replace('.', ',') + ' V';
+      document.getElementById('panel-last-seen').textContent = 'Reçu à ' + bin.time;
+
+      const bar = document.getElementById('panel-fill-bar');
+      const pctText = document.getElementById('panel-fill-pct');
+      bar.className = 'h-full rounded-full transition-colors duration-state-change ' + (bin.fill >= 80 ? 'bg-critical-red' : bin.fill >= 50 ? 'bg-warning-yellow' : 'bg-eco-green');
+      pctText.className = 'font-headline text-headline-md tabular-nums ' + (bin.fill >= 80 ? 'text-on-critical-container dark:text-dark-on-surface' : bin.fill >= 50 ? 'text-on-warning-container dark:text-dark-on-surface' : 'text-light-primary dark:text-dark-primary');
+      document.getElementById('route-feedback').classList.add('hidden');
+      renderMarkers();
+    }
+
+    document.getElementById('filter-status').addEventListener('change', renderMarkers);
+    document.getElementById('filter-district').addEventListener('change', renderMarkers);
+    document.getElementById('filter-battery').addEventListener('change', renderMarkers);
+    document.getElementById('admin-search').addEventListener('input', renderMarkers);
+    document.getElementById('focus-fire-btn').addEventListener('click', () => selectBin('BIN-019'));
+    document.getElementById('add-route-btn').addEventListener('click', () => {
+      document.getElementById('route-feedback').classList.remove('hidden');
+    });
+    document.getElementById('theme-toggle-btn').addEventListener('click', () => {
+      document.documentElement.classList.toggle('dark');
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderMarkers();
+    });
+  </script>
+
+
+</body></html>

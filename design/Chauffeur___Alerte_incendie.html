@@ -1,0 +1,175 @@
+<!DOCTYPE html><html lang="fr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chauffeur — Alerte incendie | EcoSousse IoT</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="3f0e47a1650a7ef0===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'eco-green': '#16A34A',
+        'on-eco-green': '#002109',
+        'eco-green-container': '#C5FFC8',
+        'on-eco-green-container': '#002109',
+        'warning-yellow': '#EAB308',
+        'on-warning-yellow': '#251A00',
+        'warning-container': '#FFEFD3',
+        'on-warning-container': '#3F2E00',
+        'critical-red': '#DC2626',
+        'on-critical-red': '#FFFFFF',
+        'critical-container': '#FFEDEA',
+        'on-critical-container': '#410002',
+        'smart-accent': '#0EA5E9',
+        'on-smart-accent': '#001E2F',
+        'smart-accent-container': '#E5F2FF',
+        'on-smart-accent-container': '#001E2F',
+        'navy-sidebar': '#0F172A',
+        'on-navy-sidebar': '#F8FAFC',
+        'canvas-bg': '#F8FAFC',
+        'light-primary': '#006E2D',
+        'light-on-primary': '#FFFFFF',
+        'light-secondary': '#006591',
+        'light-on-secondary': '#FFFFFF',
+        'light-surface': '#F8FAFC',
+        'light-surface-container': '#FFFFFF',
+        'light-surface-container-low': '#F1F5F9',
+        'light-surface-container-high': '#E2E8F0',
+        'light-on-surface': '#0F172A',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#CBD5E1',
+        'light-outline-variant': '#E2E8F0',
+        'dark-primary': '#43C265',
+        'dark-on-primary': '#002109',
+        'dark-secondary': '#34B5FA',
+        'dark-on-secondary': '#001E2F',
+        'dark-surface': '#0F172A',
+        'dark-surface-container': '#1E293B',
+        'dark-surface-container-low': '#131B2E',
+        'dark-surface-container-high': '#283044',
+        'dark-on-surface': '#F8FAFC',
+        'dark-on-surface-variant': '#94A3B8',
+        'dark-outline': '#334155',
+        'dark-outline-variant': '#1E293B',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>[hidden] { display: none !important; }</style>
+</head>
+<body class="bg-critical-red text-on-critical-red font-body antialiased">
+  <main class="min-h-screen max-w-[390px] mx-auto bg-critical-red text-on-critical-red p-gutter-xl flex flex-col justify-between gap-gutter-xl">
+    <header class="flex items-center justify-between pt-gutter-md">
+      <span class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container text-on-critical-container font-label text-label-md" data-design-text-token="label-md">
+        <i data-lucide="siren" class="w-4 h-4" aria-hidden="true"></i>
+        URGENCE PRIORITAIRE
+      </span>
+      <span class="font-mono text-mono-md tabular-nums" data-design-text-token="mono-md">14:11</span>
+    </header>
+
+    <section class="flex flex-col items-center text-center gap-gutter-lg">
+      <div class="w-24 h-24 rounded-full bg-light-surface-container text-critical-red flex items-center justify-center shadow-lg">
+        <i data-lucide="flame" class="w-12 h-12" aria-hidden="true"></i>
+      </div>
+
+      <div class="flex flex-col gap-gutter-sm">
+        <h1 class="font-headline text-display-lg-mobile text-on-critical-red" data-design-text-token="display-lg-mobile">Alerte incendie détectée</h1>
+        <p class="font-mono text-headline-md text-on-critical-red" data-design-text-token="headline-md">BIN-019</p>
+        <p class="font-body text-body-lg text-on-critical-red" data-design-text-token="body-lg">Médina Bab Bhar, Rue de France — Sousse</p>
+      </div>
+
+      <div class="w-full bg-light-surface-container text-light-on-surface rounded-lg p-gutter-lg grid grid-cols-2 gap-gutter-md text-left">
+        <div>
+          <p class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Température</p>
+          <p class="font-headline text-headline-md text-on-critical-container tabular-nums" data-design-text-token="headline-md">58,4 °C</p>
+        </div>
+        <div>
+          <p class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Hausse rapide</p>
+          <p class="font-headline text-headline-md text-on-critical-container tabular-nums" data-design-text-token="headline-md">+3,4 °C/min</p>
+        </div>
+        <div class="col-span-2 pt-gutter-sm border-t border-light-outline-variant flex items-center justify-between">
+          <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Distance depuis votre camion</span>
+          <span class="font-title text-title-md text-light-on-surface tabular-nums" data-design-text-token="title-md">1,2 km (4 min)</span>
+        </div>
+      </div>
+    </section>
+
+    <footer class="flex flex-col gap-gutter-md pb-gutter-lg">
+      <button type="button" id="ack-fire-btn" onclick="acknowledgeFire(this)" data-component-id="button-destructive" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-gutter-sm min-h-[64px] px-gutter-xl rounded-lg bg-light-surface-container text-on-critical-container shadow-lg">
+        <i data-lucide="navigation" class="w-6 h-6" aria-hidden="true"></i>
+        <span class="font-headline text-title-lg" data-design-text-token="title-lg">J&#39;y vais</span>
+      </button>
+      <p class="font-label text-label-sm text-center text-on-critical-red" data-design-text-token="label-sm">La municipalité sera informée immédiatement de votre prise en charge.</p>
+    </footer>
+  </main>
+  <script>
+    function acknowledgeFire(btn) {
+      btn.innerHTML = '<i data-lucide="check-circle-2" class="w-6 h-6" aria-hidden="true"></i><span class="font-headline text-title-lg" data-design-text-token="title-lg">Prise en charge confirmée</span>';
+      lucide.createIcons();
+    }
+    document.addEventListener('DOMContentLoaded', () => lucide.createIcons());
+  </script>
+
+
+</body></html>

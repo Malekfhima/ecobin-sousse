@@ -1,0 +1,333 @@
+<!DOCTYPE html><html lang="fr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin — Gestion des bacs | EcoSousse IoT</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="3f0e47a1650a7ef0===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'eco-green': '#16A34A',
+        'on-eco-green': '#002109',
+        'eco-green-container': '#C5FFC8',
+        'on-eco-green-container': '#002109',
+        'warning-yellow': '#EAB308',
+        'on-warning-yellow': '#251A00',
+        'warning-container': '#FFEFD3',
+        'on-warning-container': '#3F2E00',
+        'critical-red': '#DC2626',
+        'on-critical-red': '#FFFFFF',
+        'critical-container': '#FFEDEA',
+        'on-critical-container': '#410002',
+        'smart-accent': '#0EA5E9',
+        'on-smart-accent': '#001E2F',
+        'smart-accent-container': '#E5F2FF',
+        'on-smart-accent-container': '#001E2F',
+        'navy-sidebar': '#0F172A',
+        'on-navy-sidebar': '#F8FAFC',
+        'canvas-bg': '#F8FAFC',
+        'light-primary': '#006E2D',
+        'light-on-primary': '#FFFFFF',
+        'light-secondary': '#006591',
+        'light-on-secondary': '#FFFFFF',
+        'light-surface': '#F8FAFC',
+        'light-surface-container': '#FFFFFF',
+        'light-surface-container-low': '#F1F5F9',
+        'light-surface-container-high': '#E2E8F0',
+        'light-on-surface': '#0F172A',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#CBD5E1',
+        'light-outline-variant': '#E2E8F0',
+        'dark-primary': '#43C265',
+        'dark-on-primary': '#002109',
+        'dark-secondary': '#34B5FA',
+        'dark-on-secondary': '#001E2F',
+        'dark-surface': '#0F172A',
+        'dark-surface-container': '#1E293B',
+        'dark-surface-container-low': '#131B2E',
+        'dark-surface-container-high': '#283044',
+        'dark-on-surface': '#F8FAFC',
+        'dark-on-surface-variant': '#94A3B8',
+        'dark-outline': '#334155',
+        'dark-outline-variant': '#1E293B',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>[hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+  <div class="min-h-screen flex bg-light-surface dark:bg-dark-surface">
+    <!-- Sidebar Admin (Shell Parity) -->
+    <aside class="min-h-screen w-64 shrink-0 bg-navy-sidebar text-on-navy-sidebar flex flex-col justify-between border-r border-dark-outline-variant">
+      <div class="p-gutter-lg flex flex-col gap-gutter-xl">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-md">
+            <div class="w-10 h-10 rounded-md bg-eco-green flex items-center justify-center text-on-eco-green shrink-0">
+              <i data-lucide="recycle" class="w-5 h-5" aria-hidden="true"></i>
+            </div>
+            <div>
+              <p class="font-headline text-title-md text-on-navy-sidebar" data-design-text-token="title-md">EcoSousse</p>
+              <p class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Smart City IoT</p>
+            </div>
+          </div>
+          <button type="button" aria-label="Replier la barre latérale" class="p-gutter-sm rounded-sm text-dark-on-surface-variant hover:text-on-navy-sidebar hover:bg-dark-surface-container">
+            <i data-lucide="panel-left-close" class="w-4 h-4" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        <nav aria-label="Navigation principale" class="flex flex-col gap-gutter-xs">
+          <a href="#carte" class="flex items-center gap-gutter-md px-gutter-md py-gutter-md rounded-md text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-on-navy-sidebar">
+            <i data-lucide="map" class="w-5 h-5 shrink-0" aria-hidden="true"></i>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Dashboard Carte</span>
+          </a>
+          <a href="#alertes" class="flex items-center justify-between gap-gutter-md px-gutter-md py-gutter-md rounded-md text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-on-navy-sidebar">
+            <span class="flex items-center gap-gutter-md">
+              <i data-lucide="bell-ring" class="w-5 h-5 shrink-0" aria-hidden="true"></i>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Centre d&#39;alertes</span>
+            </span>
+            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" class="inline-flex items-center justify-center min-w-[24px] h-6 px-gutter-sm rounded-full bg-critical-red text-on-critical-red tabular-nums">
+              <span class="font-label text-label-sm" data-design-text-token="label-sm">4</span>
+            </span>
+          </a>
+          <a href="#tournees" class="flex items-center gap-gutter-md px-gutter-md py-gutter-md rounded-md text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-on-navy-sidebar">
+            <i data-lucide="route" class="w-5 h-5 shrink-0" aria-hidden="true"></i>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Tournées optimales</span>
+          </a>
+          <a href="#bacs" class="flex items-center gap-gutter-md px-gutter-md py-gutter-md rounded-md bg-light-primary text-light-on-primary">
+            <i data-lucide="trash-2" class="w-5 h-5 shrink-0" aria-hidden="true"></i>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Gestion des bacs</span>
+          </a>
+          <a href="#chauffeurs" class="flex items-center gap-gutter-md px-gutter-md py-gutter-md rounded-md text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-on-navy-sidebar">
+            <i data-lucide="truck" class="w-5 h-5 shrink-0" aria-hidden="true"></i>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Chauffeurs &amp; camions</span>
+          </a>
+          <a href="#signalements" class="flex items-center gap-gutter-md px-gutter-md py-gutter-md rounded-md text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-on-navy-sidebar">
+            <i data-lucide="message-square-warning" class="w-5 h-5 shrink-0" aria-hidden="true"></i>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Signalements</span>
+          </a>
+          <a href="#kpis" class="flex items-center gap-gutter-md px-gutter-md py-gutter-md rounded-md text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-on-navy-sidebar">
+            <i data-lucide="bar-chart-3" class="w-5 h-5 shrink-0" aria-hidden="true"></i>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Indicateurs KPI</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="p-gutter-lg border-t border-dark-outline-variant flex items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm">
+          <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" class="inline-block w-2.5 h-2.5 rounded-full bg-eco-green"></span>
+          <span class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Socket.IO • Temps réel</span>
+        </div>
+        <span class="font-mono text-mono-md text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-md">14:15</span>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="h-16 px-gutter-xl bg-light-surface-container dark:bg-dark-surface-container border-b border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between gap-gutter-lg">
+        <div class="flex items-center gap-gutter-md flex-1 max-w-md">
+          <div class="relative w-full">
+            <i data-lucide="search" class="w-4 h-4 text-light-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true"></i>
+            <input type="search" placeholder="Filtrer par ID, adresse ou type de déchet..." class="w-full pl-10 pr-gutter-md py-gutter-sm rounded-md bg-light-surface-container-low border border-light-outline text-body-md">
+          </div>
+        </div>
+        <div class="flex items-center gap-gutter-md">
+          <button type="button" onclick="document.documentElement.classList.toggle(&#39;dark&#39;)" aria-label="Basculer le mode clair ou sombre" class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-light-surface-container-low border border-light-outline text-light-on-surface">
+            <i data-lucide="moon" class="w-4 h-4" aria-hidden="true"></i>
+          </button>
+          <button type="button" aria-label="Alertes temps réel (4 actives)" class="relative inline-flex items-center justify-center w-10 h-10 rounded-md bg-light-surface-container-low border border-light-outline text-light-on-surface">
+            <i data-lucide="bell" class="w-4 h-4" aria-hidden="true"></i>
+            <span class="absolute -top-1.5 -right-1.5 inline-flex items-center justify-center min-w-[20px] h-5 px-1 rounded-full bg-critical-red text-on-critical-red font-label text-label-sm tabular-nums">4</span>
+          </button>
+          <div class="flex items-center gap-gutter-sm pl-gutter-md border-l border-light-outline-variant">
+            <div class="w-9 h-9 rounded-full bg-light-secondary text-light-on-secondary flex items-center justify-center font-label text-label-md">NM</div>
+            <div class="hidden xl:block">
+              <p class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Nadia Mansouri</p>
+              <p class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Municipalité de Sousse</p>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="flex-1 p-gutter-xl grid grid-cols-12 gap-gutter-lg items-start">
+        <!-- DataTable (8 cols) -->
+        <section class="col-span-8 bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant rounded-md overflow-hidden">
+          <div class="p-gutter-lg border-b border-light-outline-variant flex items-center justify-between">
+            <div>
+              <h1 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Parc des conteneurs IoT (25)</h1>
+              <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Recherche, tri et suivi des capteurs ESP32 à Sousse</p>
+            </div>
+            <span class="font-label text-label-sm text-light-on-surface-variant tabular-nums" data-design-text-token="label-sm">Page 1 sur 5</span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-light-surface-container-low dark:bg-dark-surface-container-low border-b border-light-outline-variant">
+                <tr>
+                  <th class="px-gutter-lg py-gutter-md font-label text-label-md text-light-on-surface-variant">ID</th>
+                  <th class="px-gutter-lg py-gutter-md font-label text-label-md text-light-on-surface-variant">Quartier &amp; Adresse</th>
+                  <th class="px-gutter-lg py-gutter-md font-label text-label-md text-light-on-surface-variant">Type</th>
+                  <th class="px-gutter-lg py-gutter-md font-label text-label-md text-light-on-surface-variant">Capacité</th>
+                  <th class="px-gutter-lg py-gutter-md font-label text-label-md text-light-on-surface-variant">Remplissage</th>
+                  <th class="px-gutter-lg py-gutter-md font-label text-label-md text-light-on-surface-variant">Statut</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-light-outline-variant">
+                <tr class="hover:bg-light-surface-container-low">
+                  <td class="px-gutter-lg py-gutter-md font-mono text-mono-md">BIN-019</td>
+                  <td class="px-gutter-lg py-gutter-md font-body text-body-md">Médina Bab Bhar, Rue de France</td>
+                  <td class="px-gutter-lg py-gutter-md font-body text-body-md">Ordures ménagères</td>
+                  <td class="px-gutter-lg py-gutter-md font-body text-body-md tabular-nums">1 100 L</td>
+                  <td class="px-gutter-lg py-gutter-md font-label text-label-md tabular-nums">91 %</td>
+                  <td class="px-gutter-lg py-gutter-md"><span class="px-gutter-sm py-gutter-xs rounded-full bg-critical-red text-on-critical-red font-label text-label-sm">Feu</span></td>
+                </tr>
+                <tr class="hover:bg-light-surface-container-low">
+                  <td class="px-gutter-lg py-gutter-md font-mono text-mono-md">BIN-014</td>
+                  <td class="px-gutter-lg py-gutter-md font-body text-body-md">Av. Habib Bourguiba, Centre</td>
+                  <td class="px-gutter-lg py-gutter-md font-body text-body-md">Ordures ménagères</td>
+                  <td class="px-gutter-lg py-gutter-md font-body text-body-md tabular-nums">1 100 L</td>
+                  <td class="px-gutter-lg py-gutter-md font-label text-label-md tabular-nums">84 %</td>
+                  <td class="px-gutter-lg py-gutter-md"><span class="px-gutter-sm py-gutter-xs rounded-full bg-critical-container text-on-critical-container font-label text-label-sm">Critique</span></td>
+                </tr>
+                <tr class="hover:bg-light-surface-container-low">
+                  <td class="px-gutter-lg py-gutter-md font-mono text-mono-md">BIN-011</td>
+                  <td class="px-gutter-lg py-gutter-md font-body text-body-md">Av. Yasser Arafat, Sahloul 2</td>
+                  <td class="px-gutter-lg py-gutter-md font-body text-body-md">Recyclable / Plastique</td>
+                  <td class="px-gutter-lg py-gutter-md font-body text-body-md tabular-nums">660 L</td>
+                  <td class="px-gutter-lg py-gutter-md font-label text-label-md tabular-nums">66 %</td>
+                  <td class="px-gutter-lg py-gutter-md"><span class="px-gutter-sm py-gutter-xs rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">À surveiller</span></td>
+                </tr>
+                <tr class="hover:bg-light-surface-container-low">
+                  <td class="px-gutter-lg py-gutter-md font-mono text-mono-md">BIN-007</td>
+                  <td class="px-gutter-lg py-gutter-md font-body text-body-md">Bd du 14 Janvier, Khezama</td>
+                  <td class="px-gutter-lg py-gutter-md font-body text-body-md">Verre</td>
+                  <td class="px-gutter-lg py-gutter-md font-body text-body-md tabular-nums">660 L</td>
+                  <td class="px-gutter-lg py-gutter-md font-label text-label-md tabular-nums">28 %</td>
+                  <td class="px-gutter-lg py-gutter-md"><span class="px-gutter-sm py-gutter-xs rounded-full bg-eco-green-container text-on-eco-green-container font-label text-label-sm">Disponible</span></td>
+                </tr>
+                <tr class="hover:bg-light-surface-container-low">
+                  <td class="px-gutter-lg py-gutter-md font-mono text-mono-md">BIN-022</td>
+                  <td class="px-gutter-lg py-gutter-md font-body text-body-md">Place Farhat Hached, Gare</td>
+                  <td class="px-gutter-lg py-gutter-md font-body text-body-md">Ordures ménagères</td>
+                  <td class="px-gutter-lg py-gutter-md font-body text-body-md tabular-nums">1 100 L</td>
+                  <td class="px-gutter-lg py-gutter-md font-label text-label-md tabular-nums">42 %</td>
+                  <td class="px-gutter-lg py-gutter-md"><span class="px-gutter-sm py-gutter-xs rounded-full bg-eco-green-container text-on-eco-green-container font-label text-label-sm">Disponible</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Add / Edit Bin Form (4 cols) -->
+        <aside class="col-span-4 bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant rounded-md p-gutter-xl flex flex-col gap-gutter-lg">
+          <h2 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">Ajouter / modifier un bac</h2>
+
+          <form class="flex flex-col gap-gutter-md">
+            <div>
+              <label class="block font-label text-label-md text-light-on-surface-variant mb-gutter-xs" data-design-text-token="label-md">Identifiant ESP32</label>
+              <input type="text" value="BIN-026" class="w-full px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-low border border-light-outline font-mono text-mono-md">
+            </div>
+            <div>
+              <label class="block font-label text-label-md text-light-on-surface-variant mb-gutter-xs" data-design-text-token="label-md">Adresse / Quartier</label>
+              <input type="text" placeholder="Ex: Port El Kantaoui, Marina" class="w-full px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-low border border-light-outline text-body-md">
+            </div>
+            <div class="grid grid-cols-2 gap-gutter-sm">
+              <div>
+                <label class="block font-label text-label-md text-light-on-surface-variant mb-gutter-xs" data-design-text-token="label-md">Capacité (L)</label>
+                <select class="w-full px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-low border border-light-outline text-body-md">
+                  <option>1 100 L</option>
+                  <option>660 L</option>
+                  <option>360 L</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-label text-label-md text-light-on-surface-variant mb-gutter-xs" data-design-text-token="label-md">Type de déchet</label>
+                <select class="w-full px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-low border border-light-outline text-body-md">
+                  <option>Ménager</option>
+                  <option>Plastique</option>
+                  <option>Verre</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="block font-label text-label-md text-light-on-surface-variant mb-gutter-xs" data-design-text-token="label-md">Position GPS (Sousse)</label>
+              <div class="p-gutter-md rounded-md bg-light-surface-container-low border border-light-outline flex items-center justify-between">
+                <span class="font-mono text-mono-md text-light-on-surface tabular-nums">35.8931, 10.5942</span>
+                <i data-lucide="map-pin" class="w-4 h-4 text-smart-accent" aria-hidden="true"></i>
+              </div>
+            </div>
+            <button type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm min-h-[48px] px-gutter-xl rounded-md bg-light-primary text-light-on-primary hover:opacity-95">
+              <i data-lucide="save" class="w-4 h-4" aria-hidden="true"></i>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Enregistrer le bac</span>
+            </button>
+          </form>
+        </aside>
+      </main>
+    </div>
+  </div>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+
+
+</body></html>

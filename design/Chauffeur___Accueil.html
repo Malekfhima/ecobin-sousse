@@ -1,0 +1,278 @@
+<!DOCTYPE html><html lang="fr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chauffeur — Accueil | EcoSousse IoT</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="3f0e47a1650a7ef0===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'eco-green': '#16A34A',
+        'on-eco-green': '#002109',
+        'eco-green-container': '#C5FFC8',
+        'on-eco-green-container': '#002109',
+        'warning-yellow': '#EAB308',
+        'on-warning-yellow': '#251A00',
+        'warning-container': '#FFEFD3',
+        'on-warning-container': '#3F2E00',
+        'critical-red': '#DC2626',
+        'on-critical-red': '#FFFFFF',
+        'critical-container': '#FFEDEA',
+        'on-critical-container': '#410002',
+        'smart-accent': '#0EA5E9',
+        'on-smart-accent': '#001E2F',
+        'smart-accent-container': '#E5F2FF',
+        'on-smart-accent-container': '#001E2F',
+        'navy-sidebar': '#0F172A',
+        'on-navy-sidebar': '#F8FAFC',
+        'canvas-bg': '#F8FAFC',
+        'light-primary': '#006E2D',
+        'light-on-primary': '#FFFFFF',
+        'light-secondary': '#006591',
+        'light-on-secondary': '#FFFFFF',
+        'light-surface': '#F8FAFC',
+        'light-surface-container': '#FFFFFF',
+        'light-surface-container-low': '#F1F5F9',
+        'light-surface-container-high': '#E2E8F0',
+        'light-on-surface': '#0F172A',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#CBD5E1',
+        'light-outline-variant': '#E2E8F0',
+        'dark-primary': '#43C265',
+        'dark-on-primary': '#002109',
+        'dark-secondary': '#34B5FA',
+        'dark-on-secondary': '#001E2F',
+        'dark-surface': '#0F172A',
+        'dark-surface-container': '#1E293B',
+        'dark-surface-container-low': '#131B2E',
+        'dark-surface-container-high': '#283044',
+        'dark-on-surface': '#F8FAFC',
+        'dark-on-surface-variant': '#94A3B8',
+        'dark-outline': '#334155',
+        'dark-outline-variant': '#1E293B',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>[hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen max-w-[390px] mx-auto bg-light-surface flex flex-col justify-between">
+    <!-- Top Driver Header -->
+    <header class="sticky top-0 z-20 bg-navy-sidebar text-on-navy-sidebar px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-sm">
+      <div>
+        <h1 class="font-headline text-title-lg text-on-navy-sidebar" data-design-text-token="title-lg">Bonjour, Karim</h1>
+        <p class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Camion BEN-03 • Sam. 19 déc. 2026</p>
+      </div>
+      <span class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-dark-surface-container border border-dark-outline text-on-navy-sidebar shrink-0">
+        <span class="w-2.5 h-2.5 rounded-full bg-eco-green"></span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">En ligne</span>
+      </span>
+    </header>
+
+    <main class="flex-1 p-gutter-lg flex flex-col gap-gutter-lg pb-24">
+      <!-- Priority Fire Alert Banner -->
+      <div role="alert" data-component-id="alert-error" data-component-type="alert" data-component-variant="error" class="p-gutter-md rounded-lg bg-critical-red text-on-critical-red flex items-center justify-between gap-gutter-sm shadow-sm">
+        <div class="flex items-center gap-gutter-sm">
+          <i data-lucide="flame" class="w-6 h-6 shrink-0" aria-hidden="true"></i>
+          <div>
+            <p class="font-label text-label-md" data-design-text-token="label-md">Alerte incendie : BIN-019</p>
+            <p class="font-label text-label-sm" data-design-text-token="label-sm">Médina Bab Bhar • 58,4 °C</p>
+          </div>
+        </div>
+        <a href="#alerte-incendie" class="inline-flex items-center justify-center min-h-[44px] px-gutter-md rounded-md bg-light-surface-container text-light-on-surface font-label text-label-md shrink-0">
+          <span data-design-text-token="label-md">Voir</span>
+        </a>
+      </div>
+
+      <!-- Today's Route Card -->
+      <section aria-label="Tournée du jour" data-component-id="card-standard" data-component-type="card" data-component-variant="standard" class="bg-light-surface-container border border-light-outline rounded-lg p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <div>
+            <p class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Tournée du jour</p>
+            <h2 class="font-headline text-headline-md text-light-on-surface tabular-nums" data-design-text-token="headline-md">#T-204</h2>
+          </div>
+          <span class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-smart-accent-container text-on-smart-accent-container">
+            <i data-lucide="clock" class="w-3.5 h-3.5" aria-hidden="true"></i>
+            <span class="font-label text-label-sm tabular-nums" data-design-text-token="label-sm">Départ 07:30</span>
+          </span>
+        </div>
+
+        <div class="grid grid-cols-3 gap-gutter-sm">
+          <div class="p-gutter-md rounded-md bg-light-surface-container-low flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Bacs</span>
+            <span class="font-headline text-title-lg text-light-on-surface tabular-nums" data-design-text-token="title-lg">4</span>
+          </div>
+          <div class="p-gutter-md rounded-md bg-light-surface-container-low flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Distance</span>
+            <span class="font-headline text-title-lg text-light-on-surface tabular-nums" data-design-text-token="title-lg">6,4 km</span>
+          </div>
+          <div class="p-gutter-md rounded-md bg-light-surface-container-low flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Durée</span>
+            <span class="font-headline text-title-lg text-light-on-surface tabular-nums" data-design-text-token="title-lg">1 h 10</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Route Preview Mini-Map -->
+      <section aria-label="Aperçu de l&#39;itinéraire" class="bg-light-surface-container border border-light-outline rounded-lg p-gutter-md shadow-sm flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between">
+          <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Aperçu de l&#39;itinéraire</span>
+          <span class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">
+            <i data-lucide="map-pin" class="w-3.5 h-3.5 text-light-secondary" aria-hidden="true"></i>
+            Sousse Centre
+          </span>
+        </div>
+        <svg viewBox="0 0 340 150" class="w-full h-36 rounded-md bg-light-surface-container-low border border-light-outline-variant" role="img" aria-label="Mini-carte de l&#39;itinéraire avec 4 bacs numérotés">
+          <!-- City Grid -->
+          <path d="M 0 42 L 340 42 M 0 98 L 340 98 M 90 0 L 90 150 M 220 0 L 220 150" stroke="#E2E8F0" stroke-width="2"></path>
+          <path d="M 40 130 Q 120 110, 175 65 T 300 45" fill="none" stroke="#006591" stroke-width="3.5" stroke-dasharray="6 4"></path>
+          <!-- Stop 1 (Fire) -->
+          <circle cx="58" cy="122" r="13" fill="#DC2626" stroke="#FFFFFF" stroke-width="2.5"></circle>
+          <text x="58" y="126" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="700" font-family="Inter">1</text>
+          <!-- Stop 2 -->
+          <circle cx="142" cy="88" r="12" fill="#0F172A" stroke="#FFFFFF" stroke-width="2.5"></circle>
+          <text x="142" y="92" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="700" font-family="Inter">2</text>
+          <!-- Stop 3 -->
+          <circle cx="222" cy="60" r="12" fill="#0F172A" stroke="#FFFFFF" stroke-width="2.5"></circle>
+          <text x="222" y="64" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="700" font-family="Inter">3</text>
+          <!-- Stop 4 -->
+          <circle cx="298" cy="44" r="12" fill="#16A34A" stroke="#FFFFFF" stroke-width="2.5"></circle>
+          <text x="298" y="48" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="700" font-family="Inter">4</text>
+        </svg>
+      </section>
+
+      <!-- 3 Summary Mini-Cards (Icon + Text + Number) -->
+      <section aria-label="Résumé des bacs" class="grid grid-cols-3 gap-gutter-sm">
+        <div class="bg-critical-container border border-critical-red rounded-lg p-gutter-md flex flex-col gap-gutter-xs">
+          <div class="flex items-center gap-gutter-xs text-on-critical-container">
+            <i data-lucide="flame" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Feu</span>
+          </div>
+          <p class="font-headline text-headline-md text-on-critical-container tabular-nums" data-design-text-token="headline-md">1</p>
+        </div>
+
+        <div class="bg-warning-container border border-warning-yellow rounded-lg p-gutter-md flex flex-col gap-gutter-xs">
+          <div class="flex items-center gap-gutter-xs text-on-warning-container">
+            <i data-lucide="alert-octagon" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">≥ 80 %</span>
+          </div>
+          <p class="font-headline text-headline-md text-on-warning-container tabular-nums" data-design-text-token="headline-md">2</p>
+        </div>
+
+        <div class="bg-eco-green-container border border-eco-green rounded-lg p-gutter-md flex flex-col gap-gutter-xs">
+          <div class="flex items-center gap-gutter-xs text-on-eco-green-container">
+            <i data-lucide="trash-2" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Restants</span>
+          </div>
+          <p class="font-headline text-headline-md text-on-eco-green-container tabular-nums" data-design-text-token="headline-md">4</p>
+        </div>
+      </section>
+
+      <!-- Primary Action: Start Route (min 56px) + Secondary Link -->
+      <div class="flex flex-col gap-gutter-md">
+        <button type="button" onclick="startRoute(this)" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="w-full inline-flex items-center justify-center gap-gutter-sm min-h-[56px] px-gutter-xl py-gutter-md rounded-lg bg-light-primary text-light-on-primary shadow-sm hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-smart-accent">
+          <i data-lucide="play-circle" class="w-6 h-6" aria-hidden="true"></i>
+          <span class="font-label text-label-lg" data-design-text-token="label-lg">Démarrer la tournée</span>
+        </button>
+
+        <a href="#signaler-camion" class="inline-flex items-center justify-center gap-gutter-sm min-h-[44px] text-light-secondary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-smart-accent rounded-md">
+          <i data-lucide="wrench" class="w-4 h-4" aria-hidden="true"></i>
+          <span class="font-label text-label-md" data-design-text-token="label-md">Signaler un problème sur le camion</span>
+        </a>
+      </div>
+    </main>
+
+    <!-- Bottom Driver Navigation Bar -->
+    <nav aria-label="Navigation chauffeur" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] bg-light-surface-container border-t border-light-outline-variant px-gutter-md py-gutter-sm grid grid-cols-4 gap-gutter-xs z-20">
+      <a href="#accueil" class="flex flex-col items-center justify-center min-h-[48px] text-light-primary">
+        <i data-lucide="home" class="w-5 h-5" aria-hidden="true"></i>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Accueil</span>
+      </a>
+      <a href="#liste" class="flex flex-col items-center justify-center min-h-[48px] text-light-on-surface-variant">
+        <i data-lucide="list-checks" class="w-5 h-5" aria-hidden="true"></i>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Liste</span>
+      </a>
+      <a href="#navigation" class="flex flex-col items-center justify-center min-h-[48px] text-light-on-surface-variant">
+        <i data-lucide="navigation" class="w-5 h-5" aria-hidden="true"></i>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Naviguer</span>
+      </a>
+      <a href="#fin" class="flex flex-col items-center justify-center min-h-[48px] text-light-on-surface-variant">
+        <i data-lucide="flag" class="w-5 h-5" aria-hidden="true"></i>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Bilan</span>
+      </a>
+    </nav>
+  </div>
+
+  <script>
+    function startRoute(btn) {
+      btn.innerHTML = '<i data-lucide="navigation" class="w-6 h-6" aria-hidden="true"></i><span class="font-label text-label-lg" data-design-text-token="label-lg">Tournée #T-204 en cours</span>';
+      lucide.createIcons();
+    }
+    document.addEventListener('DOMContentLoaded', () => lucide.createIcons());
+  </script>
+
+
+</body></html>

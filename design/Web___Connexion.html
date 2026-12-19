@@ -1,0 +1,343 @@
+<!DOCTYPE html><html lang="fr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Web — Connexion | EcoSousse IoT</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="3f0e47a1650a7ef0===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'eco-green': '#16A34A',
+        'on-eco-green': '#002109',
+        'eco-green-container': '#C5FFC8',
+        'on-eco-green-container': '#002109',
+        'warning-yellow': '#EAB308',
+        'on-warning-yellow': '#251A00',
+        'warning-container': '#FFEFD3',
+        'on-warning-container': '#3F2E00',
+        'critical-red': '#DC2626',
+        'on-critical-red': '#FFFFFF',
+        'critical-container': '#FFEDEA',
+        'on-critical-container': '#410002',
+        'smart-accent': '#0EA5E9',
+        'on-smart-accent': '#001E2F',
+        'smart-accent-container': '#E5F2FF',
+        'on-smart-accent-container': '#001E2F',
+        'navy-sidebar': '#0F172A',
+        'on-navy-sidebar': '#F8FAFC',
+        'canvas-bg': '#F8FAFC',
+        'light-primary': '#006E2D',
+        'light-on-primary': '#FFFFFF',
+        'light-secondary': '#006591',
+        'light-on-secondary': '#FFFFFF',
+        'light-surface': '#F8FAFC',
+        'light-surface-container': '#FFFFFF',
+        'light-surface-container-low': '#F1F5F9',
+        'light-surface-container-high': '#E2E8F0',
+        'light-on-surface': '#0F172A',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#CBD5E1',
+        'light-outline-variant': '#E2E8F0',
+        'dark-primary': '#43C265',
+        'dark-on-primary': '#002109',
+        'dark-secondary': '#34B5FA',
+        'dark-on-secondary': '#001E2F',
+        'dark-surface': '#0F172A',
+        'dark-surface-container': '#1E293B',
+        'dark-surface-container-low': '#131B2E',
+        'dark-surface-container-high': '#283044',
+        'dark-on-surface': '#F8FAFC',
+        'dark-on-surface-variant': '#94A3B8',
+        'dark-outline': '#334155',
+        'dark-outline-variant': '#1E293B',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>[hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+  <div class="min-h-screen grid grid-cols-1 lg:grid-cols-2">
+    <!-- Left Column: Brand, Slogan, Map Illustration, Highlights -->
+    <section aria-label="Présentation EcoSousse IoT" class="bg-navy-sidebar text-on-navy-sidebar p-gutter-xl lg:p-section flex flex-col justify-between gap-gutter-xl">
+      <div class="flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <div class="w-11 h-11 rounded-md bg-eco-green flex items-center justify-center text-on-eco-green shrink-0">
+            <i data-lucide="recycle" class="w-6 h-6" aria-hidden="true"></i>
+          </div>
+          <div>
+            <p class="font-headline text-headline-md text-on-navy-sidebar" data-design-text-token="headline-md">EcoSousse IoT</p>
+            <p class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">SmartWaste IoT Suite • Sousse</p>
+          </div>
+        </div>
+        <span class="hidden sm:inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-dark-surface-container border border-dark-outline text-dark-on-surface">
+          <span class="w-2 h-2 rounded-full bg-eco-green"></span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">25 capteurs actifs</span>
+        </span>
+      </div>
+
+      <div class="flex flex-col gap-gutter-xl my-auto py-gutter-lg">
+        <div class="flex flex-col gap-gutter-md max-w-lg">
+          <h1 class="font-display text-display-lg-mobile lg:text-display-lg text-on-navy-sidebar leading-tight" data-design-text-token="display-lg">
+            Des conteneurs connectés pour une ville plus propre
+          </h1>
+          <p class="font-body text-body-lg text-dark-on-surface-variant" data-design-text-token="body-lg">
+            Supervisez le remplissage en temps réel, prévenez les départs d&#39;incendie et optimisez chaque tournée de collecte à Sousse.
+          </p>
+        </div>
+
+        <!-- Stylized Map Illustration (hidden on very small mobile to keep form front and center, visible sm+) -->
+        <div class="hidden sm:block rounded-md bg-dark-surface-container border border-dark-outline p-gutter-lg">
+          <div class="flex items-center justify-between mb-gutter-md">
+            <span class="font-label text-label-md text-dark-on-surface-variant" data-design-text-token="label-md">Réseau Sousse • Aperçu temps réel</span>
+            <div class="flex items-center gap-gutter-md">
+              <span class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">
+                <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-eco-green" aria-hidden="true"></i> Normal
+              </span>
+              <span class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">
+                <i data-lucide="alert-triangle" class="w-3.5 h-3.5 text-warning-yellow" aria-hidden="true"></i> 50–79 %
+              </span>
+              <span class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">
+                <i data-lucide="flame" class="w-3.5 h-3.5 text-critical-red" aria-hidden="true"></i> Critique
+              </span>
+            </div>
+          </div>
+          <svg viewBox="0 0 520 180" class="w-full h-40 rounded-sm bg-navy-sidebar" role="img" aria-label="Carte stylisée de Sousse avec marqueurs verts, jaunes et rouges">
+            <!-- Coastline & Roads -->
+            <path d="M 0 36 Q 160 52, 330 28 T 520 44 L 520 0 L 0 0 Z" fill="#1E293B"></path>
+            <path d="M 40 150 Q 190 100, 340 120 T 490 70" fill="none" stroke="#334155" stroke-width="3"></path>
+            <path d="M 110 40 L 145 170" fill="none" stroke="#334155" stroke-width="2"></path>
+            <path d="M 270 32 L 250 170" fill="none" stroke="#334155" stroke-width="2"></path>
+            <path d="M 390 36 L 420 170" fill="none" stroke="#334155" stroke-width="2"></path>
+            <!-- Route Preview -->
+            <path d="M 132 108 L 256 96 L 368 82 L 430 124" fill="none" stroke="#0EA5E9" stroke-width="2.5" stroke-dasharray="6 4"></path>
+            <!-- Green Markers -->
+            <circle cx="90" cy="84" r="9" fill="#16A34A" stroke="#0F172A" stroke-width="2.5"></circle>
+            <circle cx="198" cy="140" r="9" fill="#16A34A" stroke="#0F172A" stroke-width="2.5"></circle>
+            <circle cx="430" cy="124" r="9" fill="#16A34A" stroke="#0F172A" stroke-width="2.5"></circle>
+            <!-- Yellow Markers -->
+            <circle cx="256" cy="96" r="10" fill="#EAB308" stroke="#0F172A" stroke-width="2.5"></circle>
+            <circle cx="312" cy="142" r="9" fill="#EAB308" stroke="#0F172A" stroke-width="2.5"></circle>
+            <!-- Red Critical / Fire Markers -->
+            <circle cx="132" cy="108" r="14" fill="#DC2626" fill-opacity="0.28"></circle>
+            <circle cx="132" cy="108" r="10" fill="#DC2626" stroke="#FFFFFF" stroke-width="2"></circle>
+            <circle cx="368" cy="82" r="10" fill="#DC2626" stroke="#FFFFFF" stroke-width="2"></circle>
+          </svg>
+        </div>
+
+        <!-- 3 Highlights with Icons -->
+        <ul class="hidden lg:grid grid-cols-3 gap-gutter-md">
+          <li class="p-gutter-md rounded-md bg-dark-surface-container border border-dark-outline flex flex-col gap-gutter-sm">
+            <div class="w-9 h-9 rounded-sm bg-smart-accent-container text-on-smart-accent-container flex items-center justify-center">
+              <i data-lucide="activity" class="w-5 h-5" aria-hidden="true"></i>
+            </div>
+            <p class="font-label text-label-lg text-on-navy-sidebar" data-design-text-token="label-lg">Suivi en temps réel</p>
+            <p class="font-body text-body-md text-dark-on-surface-variant" data-design-text-token="body-md">Taux de remplissage et batterie ESP32 en direct.</p>
+          </li>
+          <li class="p-gutter-md rounded-md bg-dark-surface-container border border-dark-outline flex flex-col gap-gutter-sm">
+            <div class="w-9 h-9 rounded-sm bg-critical-container text-on-critical-container flex items-center justify-center">
+              <i data-lucide="flame" class="w-5 h-5" aria-hidden="true"></i>
+            </div>
+            <p class="font-label text-label-lg text-on-navy-sidebar" data-design-text-token="label-lg">Alertes incendie</p>
+            <p class="font-body text-body-md text-dark-on-surface-variant" data-design-text-token="body-md">Détection thermique immédiate et intervention prioritaire.</p>
+          </li>
+          <li class="p-gutter-md rounded-md bg-dark-surface-container border border-dark-outline flex flex-col gap-gutter-sm">
+            <div class="w-9 h-9 rounded-sm bg-eco-green-container text-on-eco-green-container flex items-center justify-center">
+              <i data-lucide="route" class="w-5 h-5" aria-hidden="true"></i>
+            </div>
+            <p class="font-label text-label-lg text-on-navy-sidebar" data-design-text-token="label-lg">Tournées optimisées</p>
+            <p class="font-body text-body-md text-dark-on-surface-variant" data-design-text-token="body-md">Moins de kilomètres parcourus et aucun bac vide collecté.</p>
+          </li>
+        </ul>
+      </div>
+
+      <p class="hidden lg:block font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">
+        © 2026 Municipalité de Sousse — Plateforme SmartWaste IoT
+      </p>
+    </section>
+
+    <!-- Right Column: Centered Login Card -->
+    <main class="flex items-center justify-center p-gutter-xl bg-light-surface dark:bg-dark-surface">
+      <div class="w-full max-w-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline rounded-md p-gutter-xl shadow-sm flex flex-col gap-gutter-lg">
+        <header class="flex flex-col gap-gutter-xs">
+          <h2 class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-lg">Connexion</h2>
+          <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-md">Accédez à votre espace de gestion ou de collecte.</p>
+        </header>
+
+        <!-- Segmented Role Selector -->
+        <div role="radiogroup" aria-label="Choix du rôle" class="grid grid-cols-2 gap-gutter-xs p-gutter-xs rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+          <button type="button" id="role-admin" role="radio" aria-checked="true" onclick="selectRole(&#39;admin&#39;)" class="inline-flex items-center justify-center gap-gutter-sm min-h-[44px] px-gutter-md rounded-sm bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-smart-accent">
+            <i data-lucide="building-2" class="w-4 h-4 text-light-primary" aria-hidden="true"></i>
+            <span class="font-label text-label-md" data-design-text-token="label-md">Municipalité</span>
+          </button>
+          <button type="button" id="role-driver" role="radio" aria-checked="false" onclick="selectRole(&#39;driver&#39;)" class="inline-flex items-center justify-center gap-gutter-sm min-h-[44px] px-gutter-md rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-smart-accent">
+            <i data-lucide="truck" class="w-4 h-4" aria-hidden="true"></i>
+            <span class="font-label text-label-md" data-design-text-token="label-md">Chauffeur</span>
+          </button>
+        </div>
+
+        <!-- Visible Red Error Message (Icon + Text) -->
+        <div id="login-error" role="alert" data-component-id="alert-error" data-component-type="alert" data-component-variant="error" class="p-gutter-md rounded-md bg-critical-container border border-critical-red text-on-critical-container flex items-start gap-gutter-sm">
+          <i data-lucide="alert-circle" class="w-5 h-5 text-critical-red shrink-0 mt-0.5" aria-hidden="true"></i>
+          <div>
+            <p class="font-label text-label-md" data-design-text-token="label-md">Identifiants incorrects</p>
+            <p class="font-body text-body-md" data-design-text-token="body-md">Vérifiez votre adresse e-mail ou votre mot de passe.</p>
+          </div>
+        </div>
+
+        <form onsubmit="handleLogin(event)" class="flex flex-col gap-gutter-md" novalidate>
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="email" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">
+              Adresse e-mail
+            </label>
+            <div class="relative">
+              <i data-lucide="mail" class="w-4 h-4 text-light-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true"></i>
+              <input id="email" type="email" value="nadia.mansouri@sousse.tn" required class="w-full pl-10 pr-gutter-md py-gutter-md rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline dark:border-dark-outline text-body-md text-light-on-surface dark:text-dark-on-surface focus:outline-none focus:ring-2 focus:ring-smart-accent">
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="password" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">
+              Mot de passe
+            </label>
+            <div class="relative">
+              <i data-lucide="lock" class="w-4 h-4 text-light-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true"></i>
+              <input id="password" type="password" value="SousseIoT2026!" required class="w-full pl-10 pr-12 py-gutter-md rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline dark:border-dark-outline text-body-md text-light-on-surface dark:text-dark-on-surface focus:outline-none focus:ring-2 focus:ring-smart-accent">
+              <button type="button" id="toggle-pwd" onclick="togglePassword()" aria-label="Afficher le mot de passe" class="absolute right-2 top-1/2 -translate-y-1/2 p-gutter-sm rounded-sm text-light-on-surface-variant hover:text-light-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-smart-accent">
+                <i data-lucide="eye" class="w-4 h-4" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <label class="inline-flex items-center gap-gutter-sm cursor-pointer">
+              <input type="checkbox" checked class="w-4 h-4 rounded-sm border-light-outline text-light-primary focus:ring-smart-accent">
+              <span class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-md">Se souvenir de moi</span>
+            </label>
+            <a href="#mot-de-passe-oublie" class="font-label text-label-md text-light-secondary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-smart-accent rounded-sm" data-design-text-token="label-md">
+              Mot de passe oublié ?
+            </a>
+          </div>
+
+          <button type="submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-gutter-sm min-h-[48px] px-gutter-xl py-gutter-md rounded-md bg-light-primary text-light-on-primary hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-smart-accent mt-gutter-xs">
+            <i data-lucide="log-in" class="w-5 h-5" aria-hidden="true"></i>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Se connecter</span>
+          </button>
+        </form>
+
+        <footer class="pt-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center gap-gutter-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
+          <i data-lucide="info" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+          <p class="font-label text-label-sm text-center" data-design-text-token="label-sm">Démo : choisissez un rôle pour continuer</p>
+        </footer>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    function selectRole(role) {
+      const adminBtn = document.getElementById('role-admin');
+      const driverBtn = document.getElementById('role-driver');
+      const emailInput = document.getElementById('email');
+      const activeClasses = 'inline-flex items-center justify-center gap-gutter-sm min-h-[44px] px-gutter-md rounded-sm bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-smart-accent';
+      const inactiveClasses = 'inline-flex items-center justify-center gap-gutter-sm min-h-[44px] px-gutter-md rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-smart-accent';
+
+      if (role === 'admin') {
+        adminBtn.className = activeClasses;
+        adminBtn.setAttribute('aria-checked', 'true');
+        driverBtn.className = inactiveClasses;
+        driverBtn.setAttribute('aria-checked', 'false');
+        emailInput.value = 'nadia.mansouri@sousse.tn';
+      } else {
+        driverBtn.className = activeClasses;
+        driverBtn.setAttribute('aria-checked', 'true');
+        adminBtn.className = inactiveClasses;
+        adminBtn.setAttribute('aria-checked', 'false');
+        emailInput.value = 'karim.bensalah@sousse.tn';
+      }
+    }
+
+    function togglePassword() {
+      const pwd = document.getElementById('password');
+      const btn = document.getElementById('toggle-pwd');
+      const isHidden = pwd.type === 'password';
+      pwd.type = isHidden ? 'text' : 'password';
+      btn.setAttribute('aria-label', isHidden ? 'Masquer le mot de passe' : 'Afficher le mot de passe');
+      btn.innerHTML = isHidden
+        ? '<i data-lucide="eye-off" class="w-4 h-4" aria-hidden="true"></i>'
+        : '<i data-lucide="eye" class="w-4 h-4" aria-hidden="true"></i>';
+      lucide.createIcons();
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const err = document.getElementById('login-error');
+      err.hidden = false;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => lucide.createIcons());
+  </script>
+
+
+</body></html>

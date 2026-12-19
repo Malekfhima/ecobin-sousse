@@ -1,0 +1,6 @@
+{
+  "name": "EcoSousse IoT",
+  "description": "Plateforme municipale de gestion intelligente des déchets à Sousse — supervision des 25 bacs IoT, alertes incendie, optimisation de tournées et interface chauffeur mobile.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
