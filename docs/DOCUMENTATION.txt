@@ -1,0 +1,295 @@
+================================================================================
+SMARTWASTE IOT SOUSSE / ECOBIN — DOCUMENTATION DETAILLEE
+================================================================================
+
+1. VUE D'ENSEMBLE
+--------------------------------------------------------------------------------
+Projet municipal de gestion intelligente des dechets a Sousse. Supervision de 25
+bacs IoT, alertes incendie, optimisation de tournees et interface chauffeur
+mobile. Monorepo avec 3 applications : web (admin + chauffeur), mobile
+(habitants) et backend (API + MQTT + temps reel).
+
+Stack globale :
+- Web : Vite + React 19 + TypeScript + Tailwind CSS + Mapbox GL (cartes 3D)
+- Mobile : Expo SDK 58 + React Native 0.88 + React Navigation
+- Backend : Node 20+ + TypeScript strict + Express + PostgreSQL/PostGIS + MQTT +
+  Socket.IO + Zod + JWT/bcrypt
+- Infra : Docker Compose (PostGIS, Mosquitto, backend), Mosquitto local (snap)
+
+2. STRUCTURE DU MONOREPO
+--------------------------------------------------------------------------------
+ecobin-sousse/
+├── web/        Application web (admin + chauffeur)
+│   ├── design/  Ecrans Stitch (admin + chauffeur), ne pas modifier
+│   ├── src/     Code source React
+│   └── ...
+├── mobile/     Application mobile habitants (Expo)
+│   ├── design/  Ecrans Stitch habitants, ne pas modifier
+│   ├── src/     Code source React Native
+│   └── ...
+├── backend/    API REST + MQTT + Socket.IO
+│   ├── src/
+│   ├── migrations/
+│   ├── scripts/
+│   ├── tests/
+│   └── ...
+├── firmware/   (vide, prevu pour le firmware des bacs IoT)
+├── docs/       Documentation
+├── docker-compose.yml
+├── mosquitto/
+├── .gitignore
+└── README.md
+
+3. APPLICATION WEB (web/)
+--------------------------------------------------------------------------------
+Point d'entree : src/main.tsx -> src/App.tsx
+Mode : login | admin | driver
+
+Ecrans admin (src/components/admin/) :
+- AdminShell : coquille + navigation laterale
+- AdminMapDashboard : carte des bacs + bacs en feu
+- AdminAlertsCenter : centre d'alertes (feu, plein, batterie faible)
+- AdminRouteOptimizer : optimisation de tournee (TSP)
+- AdminBinsManager : CRUD des bacs
+- AdminFleetManager : chauffeurs + camions
+- AdminCitizenReports : signalements citoyens
+- AdminKpisView : indicateurs
+
+Ecrans chauffeur (src/components/driver/) :
+- DriverApp, DriverHome, DriverNavigation, DriverOrderedList, DriverSummary,
+  DriverFireAlert
+
+Autres :
+- LoginView, Map3D (cartes 3D Mapbox), data/seedData.ts (donnees locales),
+  hooks/useEcoSousseStore.ts (etat global), types.ts
+
+Cartes 3D : composant Map3D.tsx avec Mapbox GL. Token dans web/.env
+(VITE_MAPBOX_TOKEN). Bascule Vue 3D.
+
+Commandes :
+  cd web && npm install && npm run dev   (port 3000)
+  cd web && npm run build
+  cd web && npm run lint
+
+4. APPLICATION MOBILE (mobile/)
+--------------------------------------------------------------------------------
+Point d'entree : index.ts -> App.tsx -> src/navigation/AppNavigator.tsx
+
+Navigation :
+- Stack : Onboarding, Login, Main (tabs), Notifications, Jours
+- Tabs : Accueil, Bacs, Signaler, Mes signalements, Profil
+
+Ecrans (src/screens/) :
+- OnboardingScreen, LoginScreen, HomeMapScreen, BinsListScreen, ReportScreen,
+  MyReportsScreen, NotificationsScreen, CollectionDaysScreen, ProfileScreen
+
+Composants : Map3DWebView (carte 3D via WebView Mapbox).
+
+Commandes :
+  cd mobile && npm install && npx expo start
+  cd mobile && npx expo start --android / --ios / --web
+
+Configuration : mobile/.env (EXPO_PUBLIC_API_URL, EXPO_PUBLIC_MAPBOX_TOKEN)
+
+5. BACKEND (backend/)
+--------------------------------------------------------------------------------
+5.1 Architecture
+- Express app (src/app.ts) + serveur HTTP + Socket.IO (src/server.ts)
+- Modules par domaine dans src/modules/<domaine>/{controller,service,repository,router,schemas}
+- Middlewares : auth (JWT), roles, validation (Zod), upload (multer), errorHandler
+- MQTT client (src/mqtt) : abonnement telemetry + alert/fire
+- Realtime (src/realtime) : Socket.IO avec rooms par role
+- Routing (src/routing) : Haversine + OSRM optionnel
+- Config Zod (src/config/env.ts), logger pino
+
+5.2 Endpoints REST (prefixe /api/v1)
+Auth :
+  POST   /auth/login
+  POST   /auth/register
+  GET    /auth/me                    (auth)
+
+Bins :
+  GET    /bins                       (optionnel auth, filtres query)
+  GET    /bins/nearest?lat=&lng=&limit=
+  GET    /bins/:id
+  GET    /bins/:id/history
+  POST   /bins                       (admin)
+  PUT    /bins/:id                   (admin)
+  DELETE /bins/:id                   (admin)
+
+Alerts :
+  GET    /alerts                     (auth)
+  PATCH  /alerts/:id                 (admin)
+  POST   /alerts/:id/assign          (admin)
+
+Routes :
+  POST   /routes/optimize            (admin)
+  GET    /routes/today               (auth)
+  GET    /routes                     (auth)
+  GET    /routes/:id                 (auth)
+  PATCH  /routes/:id/start           (auth)
+  PATCH  /routes/:id/finish          (auth)
+  PATCH  /routes/:id/stops/:binId/collect (auth)
+
+Drivers :
+  GET/POST/PUT/DELETE /drivers       (admin)
+
+Trucks :
+  GET/POST/PUT/DELETE /trucks        (admin)
+
+Reports :
+  POST   /reports                    (auth, multipart photo)
+  GET    /reports/mine               (auth)
+  GET    /reports                    (admin)
+  PATCH  /reports/:id                (admin)
+
+Schedule :
+  GET    /schedule?district=         (optionnel auth)
+
+Notifications :
+  GET    /notifications              (auth)
+  PATCH  /notifications/:id/read     (auth)
+
+KPIs :
+  GET    /kpis/summary               (auth)
+
+Autres :
+  GET    /health
+  GET    /docs                       (Swagger UI)
+  GET    /uploads/<file>             (fichiers uploades)
+
+5.3 Temps reel (Socket.IO)
+Evenements emis :
+  bin:update, alert:new, alert:update, route:update, report:new,
+  notification:new
+Rooms : admin, driver:<id>, citizen. Auth via handshake.auth.token.
+
+5.4 MQTT
+Topics souscrits :
+  waste/bins/+/telemetry   (QoS 1)
+  waste/bins/+/alert/fire  (QoS 1)
+
+Payload telemetry (champs exacts) :
+  bin_id, fill_pct, status, temp_c, temp_delta_per_min, battery_v,
+  distance_cm, gps:{lat,lng}, timestamp (ISO datetime)
+
+Payload alert/fire :
+  bin_id, timestamp (ISO datetime)
+
+Calculs :
+  fill_pct = ((TOTAL_HEIGHT_CM - distance_cm) / (TOTAL_HEIGHT_CM - DEAD_ZONE_CM)) * 100
+  clamp 0..100
+  status : FIRE si temp_c>=60 et delta>=3 ; sinon CRITICAL si fill>=80 ;
+           WARNING si fill>=50 ; sinon OK
+
+5.5 Base de donnees (MongoDB 7, replica set rs0)
+Collections :
+  users, bins, measurements (time series), trucks, drivers, alerts, routes (stops embarques),
+  reports, collection_schedule, notifications
+Geographie : bins.position (GeoJSON Point), index 2dsphere.
+Initialisation : npm run db:init (collections + index) ; npm run seed -> 25 bacs, 1 admin,
+  3 chauffeurs, 5 camions, planning, citoyen.
+
+5.6 Optimisation de tournee
+Algorithme : nearest-neighbour + 2-opt, avec bacs en feu forces en tete.
+Depot configurable (DEPOT_LAT/LNG). Calcul distance Haversine ou OSRM si
+OSRM_URL defini. Sortie : route_id, stops ordonnes, distance_km, duration_min,
+fuel_l, bins_avoided, km_saved, polyline.
+
+5.7 Configuration (.env)
+Voir backend/.env.example. Variables cles :
+  MONGODB_URI, MONGODB_DB, MQTT_URL, MQTT_USERNAME, MQTT_PASSWORD, JWT_SECRET,
+  JWT_EXPIRES_IN, CORS_ORIGINS, OSRM_URL (optionnel), DEPOT_LAT, DEPOT_LNG,
+  FULL_THRESHOLD, FIRE_TEMP_THRESHOLD, FIRE_DELTA_THRESHOLD,
+  LOW_BATTERY_THRESHOLD, TOTAL_HEIGHT_CM, DEAD_ZONE_CM, AVG_SPEED_KMH,
+  FUEL_CONSUMPTION_L_PER_100KM, CREATE_UNKNOWN_BINS, UPLOAD_DIR, MAX_UPLOAD_MB.
+
+5.8 Tests
+- Vitest + Supertest. Fichiers : tests/alerts.test.ts, tests/haversine.test.ts,
+  tests/integration.test.ts. Lancer : npm test.
+- Lint (typecheck) : npm run lint (tsc --noEmit).
+
+5.9 Scripts
+- npm run dev       : serveur en watch (tsx)
+- npm run build     : tsc -> dist/
+- npm run start     : node dist/server.js
+- npm run migrate   : applique migrations
+- npm run seed      : donnees de demo
+- npm run simulate  : simulateur MQTT (scripts/simulator.ts, --fire BIN-xxx)
+- npm test / test:watch
+- npm run lint
+
+6. INFRASTRUCTURE
+--------------------------------------------------------------------------------
+docker-compose.yml (racine) :
+  - db : postgis/postgis:16-3.4 sur port 5433 (user smartwaste / pass smartwaste /
+    db smartwaste)
+  - mosquitto : eclipse-mosquitto:2 sur ports 1883 (MQTT) et 9001 (WS)
+  - backend : build ./backend, port 4000
+
+Mosquitto (mosquitto/config/mosquitto.conf) : listener 1883, anonymous autorise.
+
+Note : un Mosquitto local (snap) peut etre utilise sur 1883 a la place du
+conteneur.
+
+7. COMPTES DE DEMO
+--------------------------------------------------------------------------------
+- Admin     : admin@sousse.tn / admin123
+- Chauffeur : driver1@sousse.tn / driver123 (x3 : driver1, driver2, driver3)
+- Citoyen   : citizen@sousse.tn / citizen123
+
+8. INSTALLATION ET EXECUTION
+--------------------------------------------------------------------------------
+Prerequis : Node.js 20+, Docker (pour PostGIS), Mosquitto (local ou docker).
+
+1. Cloner le projet et installer les dependances :
+   cd backend && npm install
+   cd web && npm install
+   cd mobile && npm install
+
+2. Demarrer la base et le broker :
+   docker compose up -d db mosquitto
+   (ou utiliser Mosquitto snap local)
+
+3. Configurer backend/.env (copier .env.example).
+
+4. Migrer et peupler :
+   cd backend && npm run migrate && npm run seed
+
+5. Lancer le backend :
+   cd backend && npm run dev   (http://localhost:4000)
+
+6. Lancer le web :
+   cd web && npm run dev       (http://localhost:3000)
+
+7. Lancer le mobile :
+   cd mobile && npx expo start
+
+Variables clients :
+  web/.env    : VITE_API_URL=http://localhost:4000, VITE_MAPBOX_TOKEN=...
+  mobile/.env : EXPO_PUBLIC_API_URL=http://localhost:4000,
+                EXPO_PUBLIC_MAPBOX_TOKEN=...
+
+9. CE QUI RESTE A FAIRE
+--------------------------------------------------------------------------------
+- Notifications Expo Push (optionnel)
+- OSRM reel (fallback Haversine actif)
+- Tests d'integration supplementaires
+- Firmware des bacs IoT (dossier firmware/ vide)
+- Documentation OpenAPI complete (swagger stub)
+- README backend (present) a enrichir au besoin
+
+10. NOTES
+--------------------------------------------------------------------------------
+- Ne pas modifier design/ (web et mobile) ni la logique src/ lors de
+  reorganisations.
+- SQL parametre (pas d'ORM).
+- Le serveur backend tourne sur le port 4000 par defaut.
+================================================================================
+FIN DE DOCUMENTATION
+================================================================================
+=== MIGRATION POSTGRESQL -> MONGODB ===
+Backend migre vers MongoDB 7 (replica set rs0). Collections: users, bins, measurements (time series), alerts, trucks, drivers, routes (stops embarques), reports, collection_schedule, notifications.
+Index: unique(email), unique(bin_id), 2dsphere(position), unique partiel alerts (bin_id,type) avec status in [NEW,IN_PROGRESS], etc.
+Transactions: session.withTransaction pour telemetry (mesure hors transaction si limite time series, update bin + alertes dans transaction).
+Endpoints et format JSON inchanges. IDs exposes en chaines.

@@ -1,0 +1,11 @@
+import { Router } from 'express';
+import { trucksController } from './controller.js';
+import { authenticate } from '../../middlewares/auth.js';
+import { requireRole } from '../../middlewares/roles.js';
+const router = Router();
+router.get('/', authenticate, requireRole('admin'), trucksController.list);
+router.get('/:id', authenticate, requireRole('admin'), trucksController.get);
+router.post('/', authenticate, requireRole('admin'), trucksController.create);
+router.put('/:id', authenticate, requireRole('admin'), trucksController.update);
+router.delete('/:id', authenticate, requireRole('admin'), trucksController.remove);
+export default router;

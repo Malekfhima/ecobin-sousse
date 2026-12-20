@@ -1,0 +1,271 @@
+<!DOCTYPE html><html lang="fr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Habitant — Accueil Carte | EcoSousse IoT</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'eco-green': '#16A34A',
+        'on-eco-green': '#002109',
+        'eco-green-container': '#C5FFC8',
+        'on-eco-green-container': '#002109',
+        'warning-yellow': '#EAB308',
+        'on-warning-yellow': '#251A00',
+        'warning-container': '#FFEFD3',
+        'on-warning-container': '#3F2E00',
+        'critical-red': '#DC2626',
+        'on-critical-red': '#FFFFFF',
+        'critical-container': '#FFEDEA',
+        'on-critical-container': '#410002',
+        'smart-accent': '#0EA5E9',
+        'on-smart-accent': '#001E2F',
+        'smart-accent-container': '#E5F2FF',
+        'on-smart-accent-container': '#001E2F',
+        'navy-sidebar': '#0F172A',
+        'on-navy-sidebar': '#F8FAFC',
+        'canvas-bg': '#F8FAFC',
+        'light-primary': '#006E2D',
+        'light-on-primary': '#FFFFFF',
+        'light-secondary': '#006591',
+        'light-on-secondary': '#FFFFFF',
+        'light-surface': '#F8FAFC',
+        'light-surface-container': '#FFFFFF',
+        'light-surface-container-low': '#F1F5F9',
+        'light-surface-container-high': '#E2E8F0',
+        'light-on-surface': '#0F172A',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#CBD5E1',
+        'light-outline-variant': '#E2E8F0',
+        'dark-primary': '#43C265',
+        'dark-on-primary': '#002109',
+        'dark-secondary': '#34B5FA',
+        'dark-on-secondary': '#001E2F',
+        'dark-surface': '#0F172A',
+        'dark-surface-container': '#1E293B',
+        'dark-surface-container-low': '#131B2E',
+        'dark-surface-container-high': '#283044',
+        'dark-on-surface': '#F8FAFC',
+        'dark-on-surface-variant': '#94A3B8',
+        'dark-outline': '#334155',
+        'dark-outline-variant': '#1E293B',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>[hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-[390px] mx-auto relative bg-light-surface-container-low flex flex-col justify-between overflow-hidden" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top Search & Filter Overlay -->
+    <header class="relative z-20 p-gutter-lg flex flex-col gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm">
+        <div class="relative flex-1">
+          <i data-lucide="search" class="w-4 h-4 text-light-on-surface-variant absolute left-3.5 top-1/2 -translate-y-1/2" aria-hidden="true"></i>
+          <input type="search" placeholder="Chercher une rue à Sousse..." class="w-full min-h-[48px] pl-10 pr-gutter-md rounded-lg bg-light-surface-container border border-light-outline text-body-md text-light-on-surface shadow-sm focus:outline-none focus:ring-2 focus:ring-smart-accent">
+        </div>
+        <button type="button" aria-label="Recentrer sur ma position" class="inline-flex items-center justify-center w-12 h-12 rounded-lg bg-light-surface-container border border-light-outline text-light-on-surface shadow-sm">
+          <i data-lucide="locate-fixed" class="w-5 h-5 text-smart-accent" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-gutter-sm">
+        <button type="button" id="filter-available-btn" class="inline-flex items-center gap-gutter-xs min-h-[40px] px-gutter-md rounded-full bg-eco-green-container text-on-eco-green-container border border-eco-green shadow-sm">
+          <i data-lucide="check-circle" class="w-4 h-4" aria-hidden="true"></i>
+          <span class="font-label text-label-md" data-design-text-token="label-md">Bacs disponibles seulement</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Map Canvas -->
+    <main class="absolute inset-0 z-10">
+      <svg viewBox="0 0 390 884" class="w-full h-full object-cover" role="img" aria-label="Carte des conteneurs à proximité à Sousse">
+        <rect width="390" height="884" fill="#F1F5F9"></rect>
+        <path d="M 310 0 Q 330 220 345 450 T 370 884 L 390 884 L 390 0 Z" fill="#E5F2FF"></path>
+        <path d="M 20 180 L 340 215" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round"></path>
+        <path d="M 10 380 L 360 410" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round"></path>
+        <path d="M 180 60 L 210 720" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round"></path>
+        <rect x="60" y="250" width="90" height="75" rx="14" fill="#C5FFC8" fill-opacity="0.6"></rect>
+        <text x="72" y="292" fill="#002109" font-family="Inter, sans-serif" font-size="11" font-weight="600">Parc Khezama</text>
+      </svg>
+
+      <!-- User Current Position -->
+      <div style="left: 48%; top: 38%;" class="absolute -translate-x-1/2 -translate-y-1/2 flex items-center justify-center">
+        <span class="w-8 h-8 rounded-full bg-smart-accent/25 flex items-center justify-center">
+          <span class="w-4 h-4 rounded-full bg-smart-accent border-2 border-light-surface-container"></span>
+        </span>
+      </div>
+
+      <!-- Resident Bin Markers -->
+      <button type="button" onclick="selectResidentBin(&#39;BIN-007&#39;)" style="left: 34%; top: 32%;" class="absolute -translate-x-1/2 -translate-y-1/2 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-eco-green text-on-eco-green ring-4 ring-smart-accent shadow-md">
+        <i data-lucide="trash-2" class="w-3.5 h-3.5" aria-hidden="true"></i>
+        <span class="font-mono text-label-sm tabular-nums">28%</span>
+      </button>
+
+      <button type="button" onclick="selectResidentBin(&#39;BIN-011&#39;)" style="left: 65%; top: 44%;" class="absolute -translate-x-1/2 -translate-y-1/2 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-warning-yellow text-on-warning-yellow ring-2 ring-light-surface-container shadow-md">
+        <i data-lucide="alert-triangle" class="w-3.5 h-3.5" aria-hidden="true"></i>
+        <span class="font-mono text-label-sm tabular-nums">66%</span>
+      </button>
+
+      <button type="button" onclick="selectResidentBin(&#39;BIN-014&#39;)" style="left: 72%; top: 26%;" class="absolute -translate-x-1/2 -translate-y-1/2 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-critical-red text-on-critical-red ring-2 ring-light-surface-container shadow-md">
+        <i data-lucide="alert-octagon" class="w-3.5 h-3.5" aria-hidden="true"></i>
+        <span class="font-mono text-label-sm tabular-nums">84%</span>
+      </button>
+    </main>
+
+    <!-- Bottom Sheet + Floating Button + Tab Bar -->
+    <div class="relative z-20 flex flex-col gap-gutter-md">
+      <!-- Floating Nearest Free Bin CTA -->
+      <div class="px-gutter-lg flex justify-end">
+        <button type="button" onclick="selectResidentBin(&#39;BIN-007&#39;)" class="inline-flex items-center gap-gutter-sm min-h-[48px] px-gutter-lg rounded-full bg-light-primary text-light-on-primary shadow-md">
+          <i data-lucide="navigation-2" class="w-4 h-4" aria-hidden="true"></i>
+          <span class="font-label text-label-md" data-design-text-token="label-md">Trouver un bac libre</span>
+        </button>
+      </div>
+
+      <!-- Selected Bin Bottom Sheet -->
+      <section aria-label="Bac sélectionné" class="bg-light-surface-container rounded-t-xl border-t border-light-outline-variant p-gutter-lg shadow-lg flex flex-col gap-gutter-md">
+        <div class="w-10 h-1 rounded-full bg-light-outline mx-auto"></div>
+
+        <div class="flex items-start justify-between gap-gutter-sm">
+          <div>
+            <div class="flex items-center gap-gutter-sm mb-gutter-xs">
+              <h2 id="res-bin-id" class="font-mono text-mono-md text-light-on-surface" data-design-text-token="mono-md">BIN-007</h2>
+              <span id="res-badge" data-component-id="badge-success" data-component-type="badge" data-component-variant="success" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-eco-green-container text-on-eco-green-container">
+                <i data-lucide="check-circle" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                <span class="font-label text-label-sm" data-design-text-token="label-sm">Disponible</span>
+              </span>
+            </div>
+            <p id="res-address" class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Boulevard du 14 Janvier, Khezama</p>
+            <p id="res-distance" class="font-body text-body-md text-light-on-surface-variant tabular-nums" data-design-text-token="body-md">À 180 m • 2 min à pied</p>
+          </div>
+          <span id="res-pct" class="font-headline text-headline-md text-light-primary tabular-nums" data-design-text-token="headline-md">28 %</span>
+        </div>
+
+        <div class="w-full h-3 rounded-full bg-light-surface-container-low overflow-hidden">
+          <div id="res-bar" class="h-full bg-eco-green rounded-full" style="width: 28%"></div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-gutter-md">
+          <button type="button" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-sm min-h-[48px] px-gutter-md rounded-lg bg-light-primary text-light-on-primary">
+            <i data-lucide="route" class="w-4 h-4" aria-hidden="true"></i>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Itinéraire</span>
+          </button>
+
+          <button type="button" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-gutter-sm min-h-[48px] px-gutter-md rounded-lg bg-light-surface-container border border-light-outline text-light-on-surface">
+            <i data-lucide="camera" class="w-4 h-4" aria-hidden="true"></i>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Signaler</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Resident Bottom Tab Bar -->
+      <nav aria-label="Navigation habitant" class="bg-light-surface-container border-t border-light-outline-variant px-gutter-sm py-gutter-sm grid grid-cols-5 gap-gutter-xs">
+        <a href="#carte" class="flex flex-col items-center justify-center min-h-[48px] text-light-primary">
+          <i data-lucide="map" class="w-5 h-5" aria-hidden="true"></i>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Carte</span>
+        </a>
+        <a href="#liste" class="flex flex-col items-center justify-center min-h-[48px] text-light-on-surface-variant">
+          <i data-lucide="list" class="w-5 h-5" aria-hidden="true"></i>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Liste</span>
+        </a>
+        <a href="#signaler" class="flex flex-col items-center justify-center min-h-[48px] text-light-on-surface-variant">
+          <i data-lucide="plus-circle" class="w-5 h-5" aria-hidden="true"></i>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Signaler</span>
+        </a>
+        <a href="#passages" class="flex flex-col items-center justify-center min-h-[48px] text-light-on-surface-variant">
+          <i data-lucide="calendar-days" class="w-5 h-5" aria-hidden="true"></i>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Passages</span>
+        </a>
+        <a href="#profil" class="flex flex-col items-center justify-center min-h-[48px] text-light-on-surface-variant">
+          <i data-lucide="user" class="w-5 h-5" aria-hidden="true"></i>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Profil</span>
+        </a>
+      </nav>
+    </div>
+  </div>
+
+  <script>
+    const residentBins = {
+      'BIN-007': { id: 'BIN-007', address: 'Boulevard du 14 Janvier, Khezama', dist: 'À 180 m • 2 min à pied', pct: 28, bar: 'bg-eco-green', label: 'Disponible' },
+      'BIN-011': { id: 'BIN-011', address: 'Avenue Yasser Arafat, Sahloul 2', dist: 'À 340 m • 4 min à pied', pct: 66, bar: 'bg-warning-yellow', label: 'À surveiller' },
+      'BIN-014': { id: 'BIN-014', address: 'Av. Habib Bourguiba, Centre', dist: 'À 510 m • 6 min à pied', pct: 84, bar: 'bg-critical-red', label: 'Plein' }
+    };
+    function selectResidentBin(id) {
+      const b = residentBins[id];
+      if (!b) return;
+      document.getElementById('res-bin-id').textContent = b.id;
+      document.getElementById('res-address').textContent = b.address;
+      document.getElementById('res-distance').textContent = b.dist;
+      document.getElementById('res-pct').textContent = b.pct + ' %';
+      document.getElementById('res-bar').style.width = b.pct + '%';
+      document.getElementById('res-bar').className = 'h-full rounded-full ' + b.bar;
+    }
+    document.addEventListener('DOMContentLoaded', () => lucide.createIcons());
+  </script>
+
+
+</body></html>

@@ -1,0 +1,191 @@
+<!DOCTYPE html><html lang="fr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Habitant — Onboarding | EcoSousse IoT</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'eco-green': '#16A34A',
+        'on-eco-green': '#002109',
+        'eco-green-container': '#C5FFC8',
+        'on-eco-green-container': '#002109',
+        'warning-yellow': '#EAB308',
+        'on-warning-yellow': '#251A00',
+        'warning-container': '#FFEFD3',
+        'on-warning-container': '#3F2E00',
+        'critical-red': '#DC2626',
+        'on-critical-red': '#FFFFFF',
+        'critical-container': '#FFEDEA',
+        'on-critical-container': '#410002',
+        'smart-accent': '#0EA5E9',
+        'on-smart-accent': '#001E2F',
+        'smart-accent-container': '#E5F2FF',
+        'on-smart-accent-container': '#001E2F',
+        'navy-sidebar': '#0F172A',
+        'on-navy-sidebar': '#F8FAFC',
+        'canvas-bg': '#F8FAFC',
+        'light-primary': '#006E2D',
+        'light-on-primary': '#FFFFFF',
+        'light-secondary': '#006591',
+        'light-on-secondary': '#FFFFFF',
+        'light-surface': '#F8FAFC',
+        'light-surface-container': '#FFFFFF',
+        'light-surface-container-low': '#F1F5F9',
+        'light-surface-container-high': '#E2E8F0',
+        'light-on-surface': '#0F172A',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#CBD5E1',
+        'light-outline-variant': '#E2E8F0',
+        'dark-primary': '#43C265',
+        'dark-on-primary': '#002109',
+        'dark-secondary': '#34B5FA',
+        'dark-on-secondary': '#001E2F',
+        'dark-surface': '#0F172A',
+        'dark-surface-container': '#1E293B',
+        'dark-surface-container-low': '#131B2E',
+        'dark-surface-container-high': '#283044',
+        'dark-on-surface': '#F8FAFC',
+        'dark-on-surface-variant': '#94A3B8',
+        'dark-outline': '#334155',
+        'dark-outline-variant': '#1E293B',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>[hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <main class="min-h-[884px] max-w-[390px] mx-auto bg-light-surface p-gutter-xl flex flex-col justify-between" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <header class="flex items-center justify-between pt-gutter-sm">
+      <div class="flex items-center gap-gutter-sm">
+        <div class="w-9 h-9 rounded-md bg-eco-green text-on-eco-green flex items-center justify-center">
+          <i data-lucide="recycle" class="w-5 h-5" aria-hidden="true"></i>
+        </div>
+        <span class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">EcoSousse</span>
+      </div>
+      <button type="button" class="min-h-[48px] px-gutter-sm font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Passer</button>
+    </header>
+
+    <!-- Slide Content -->
+    <section class="flex flex-col items-center text-center gap-gutter-xl my-auto py-gutter-xl">
+      <div id="slide-icon-wrap" class="w-28 h-28 rounded-xl bg-eco-green-container text-on-eco-green-container flex items-center justify-center shadow-sm">
+        <i id="slide-icon" data-lucide="map-pin" class="w-12 h-12" aria-hidden="true"></i>
+      </div>
+
+      <div class="flex flex-col gap-gutter-md">
+        <h1 id="slide-title" class="font-headline text-display-lg-mobile text-light-on-surface" data-design-text-token="display-lg-mobile">Trouvez un bac libre autour de vous</h1>
+        <p id="slide-desc" class="font-body text-body-lg text-light-on-surface-variant text-pretty" data-design-text-token="body-lg">Consultez en temps réel le taux de remplissage des conteneurs de Sousse et évitez les déplacements inutiles.</p>
+      </div>
+
+      <!-- Location Permission Box -->
+      <div class="w-full bg-light-surface-container border border-light-outline-variant rounded-lg p-gutter-lg text-left flex items-start gap-gutter-md">
+        <div class="w-10 h-10 rounded-md bg-smart-accent-container text-on-smart-accent-container flex items-center justify-center shrink-0">
+          <i data-lucide="locate-fixed" class="w-5 h-5" aria-hidden="true"></i>
+        </div>
+        <div>
+          <p class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Autoriser la localisation</p>
+          <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Utilisée uniquement pour calculer la distance vers le bac libre le plus proche et pré-remplir vos signalements.</p>
+        </div>
+      </div>
+
+      <!-- 3-Slide Dots -->
+      <div class="flex items-center gap-gutter-sm" role="tablist" aria-label="Étapes de présentation">
+        <button type="button" onclick="setSlide(0)" aria-label="Slide 1" class="w-8 h-2.5 rounded-full bg-light-primary"></button>
+        <button type="button" onclick="setSlide(1)" aria-label="Slide 2" class="w-2.5 h-2.5 rounded-full bg-light-outline"></button>
+        <button type="button" onclick="setSlide(2)" aria-label="Slide 3" class="w-2.5 h-2.5 rounded-full bg-light-outline"></button>
+      </div>
+    </section>
+
+    <footer class="flex flex-col gap-gutter-sm pb-gutter-md">
+      <button type="button" onclick="nextSlide()" id="onboarding-cta" class="w-full inline-flex items-center justify-center gap-gutter-sm min-h-[52px] px-gutter-xl rounded-lg bg-light-primary text-light-on-primary">
+        <span class="font-label text-label-lg" data-design-text-token="label-lg">Autoriser et continuer</span>
+        <i data-lucide="arrow-right" class="w-5 h-5" aria-hidden="true"></i>
+      </button>
+    </footer>
+  </main>
+
+  <script>
+    const slides = [
+      { icon: 'map-pin', title: 'Trouvez un bac libre autour de vous', desc: 'Consultez en temps réel le taux de remplissage des conteneurs de Sousse et évitez les déplacements inutiles.' },
+      { icon: 'camera', title: 'Signalez un incident en 3 étapes', desc: 'Bac débordant, endommagé ou odeur : prenez une photo et suivez la résolution par la municipalité.' },
+      { icon: 'calendar-days', title: 'Connaissez vos jours de passage', desc: 'Recevez un rappel la veille de la collecte dans votre quartier à Sousse.' }
+    ];
+    let current = 0;
+    function setSlide(i) {
+      current = i;
+      document.getElementById('slide-title').textContent = slides[i].title;
+      document.getElementById('slide-desc').textContent = slides[i].desc;
+      document.getElementById('slide-icon-wrap').innerHTML = '<i data-lucide="' + slides[i].icon + '" class="w-12 h-12" aria-hidden="true"></i>';
+      lucide.createIcons();
+    }
+    function nextSlide() {
+      setSlide((current + 1) % slides.length);
+    }
+    document.addEventListener('DOMContentLoaded', () => lucide.createIcons());
+  </script>
+
+
+</body></html>

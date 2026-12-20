@@ -1,0 +1,248 @@
+<!DOCTYPE html><html lang="fr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Habitant — Signalement en 3 étapes | EcoSousse IoT</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'eco-green': '#16A34A',
+        'on-eco-green': '#002109',
+        'eco-green-container': '#C5FFC8',
+        'on-eco-green-container': '#002109',
+        'warning-yellow': '#EAB308',
+        'on-warning-yellow': '#251A00',
+        'warning-container': '#FFEFD3',
+        'on-warning-container': '#3F2E00',
+        'critical-red': '#DC2626',
+        'on-critical-red': '#FFFFFF',
+        'critical-container': '#FFEDEA',
+        'on-critical-container': '#410002',
+        'smart-accent': '#0EA5E9',
+        'on-smart-accent': '#001E2F',
+        'smart-accent-container': '#E5F2FF',
+        'on-smart-accent-container': '#001E2F',
+        'navy-sidebar': '#0F172A',
+        'on-navy-sidebar': '#F8FAFC',
+        'canvas-bg': '#F8FAFC',
+        'light-primary': '#006E2D',
+        'light-on-primary': '#FFFFFF',
+        'light-secondary': '#006591',
+        'light-on-secondary': '#FFFFFF',
+        'light-surface': '#F8FAFC',
+        'light-surface-container': '#FFFFFF',
+        'light-surface-container-low': '#F1F5F9',
+        'light-surface-container-high': '#E2E8F0',
+        'light-on-surface': '#0F172A',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#CBD5E1',
+        'light-outline-variant': '#E2E8F0',
+        'dark-primary': '#43C265',
+        'dark-on-primary': '#002109',
+        'dark-secondary': '#34B5FA',
+        'dark-on-secondary': '#001E2F',
+        'dark-surface': '#0F172A',
+        'dark-surface-container': '#1E293B',
+        'dark-surface-container-low': '#131B2E',
+        'dark-surface-container-high': '#283044',
+        'dark-on-surface': '#F8FAFC',
+        'dark-on-surface-variant': '#94A3B8',
+        'dark-outline': '#334155',
+        'dark-outline-variant': '#1E293B',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>[hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-[390px] mx-auto bg-light-surface flex flex-col justify-between" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top Header -->
+    <header class="bg-light-surface-container border-b border-light-outline-variant px-gutter-lg py-gutter-md flex items-center justify-between">
+      <div>
+        <h1 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">Signaler un problème</h1>
+        <p id="step-subtitle" class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Étape 1 sur 3 • Type d&#39;incident</p>
+      </div>
+      <span class="font-mono text-mono-md text-light-primary" data-design-text-token="mono-md">BIN-014</span>
+    </header>
+
+    <!-- Step Indicator -->
+    <div class="px-gutter-lg pt-gutter-md grid grid-cols-3 gap-gutter-sm" aria-label="Progression du signalement">
+      <div id="ind-1" class="h-1.5 rounded-full bg-light-primary"></div>
+      <div id="ind-2" class="h-1.5 rounded-full bg-light-outline"></div>
+      <div id="ind-3" class="h-1.5 rounded-full bg-light-outline"></div>
+    </div>
+
+    <main class="flex-1 p-gutter-lg flex flex-col gap-gutter-lg pb-24">
+      <!-- Step 1: Type -->
+      <section id="step-1" class="flex flex-col gap-gutter-md">
+        <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Quel problème constatez-vous ?</h2>
+        <div class="grid grid-cols-2 gap-gutter-md">
+          <button type="button" onclick="selectType(this)" class="min-h-[88px] p-gutter-md rounded-lg bg-eco-green-container border-2 border-eco-green text-on-eco-green-container flex flex-col items-center justify-center gap-gutter-xs">
+            <i data-lucide="trash-2" class="w-6 h-6" aria-hidden="true"></i>
+            <span class="font-label text-label-md" data-design-text-token="label-md">Bac débordant</span>
+          </button>
+          <button type="button" onclick="selectType(this)" class="min-h-[88px] p-gutter-md rounded-lg bg-light-surface-container border border-light-outline text-light-on-surface flex flex-col items-center justify-center gap-gutter-xs">
+            <i data-lucide="wrench" class="w-6 h-6" aria-hidden="true"></i>
+            <span class="font-label text-label-md" data-design-text-token="label-md">Endommagé</span>
+          </button>
+          <button type="button" onclick="selectType(this)" class="min-h-[88px] p-gutter-md rounded-lg bg-light-surface-container border border-light-outline text-light-on-surface flex flex-col items-center justify-center gap-gutter-xs">
+            <i data-lucide="wind" class="w-6 h-6" aria-hidden="true"></i>
+            <span class="font-label text-label-md" data-design-text-token="label-md">Mauvaise odeur</span>
+          </button>
+          <button type="button" onclick="selectType(this)" class="min-h-[88px] p-gutter-md rounded-lg bg-light-surface-container border border-light-outline text-light-on-surface flex flex-col items-center justify-center gap-gutter-xs">
+            <i data-lucide="help-circle" class="w-6 h-6" aria-hidden="true"></i>
+            <span class="font-label text-label-md" data-design-text-token="label-md">Autre</span>
+          </button>
+        </div>
+        <button type="button" onclick="goStep(2)" class="w-full min-h-[52px] rounded-lg bg-light-primary text-light-on-primary font-label text-label-lg mt-gutter-md" data-design-text-token="label-lg">Continuer vers la photo</button>
+      </section>
+
+      <!-- Step 2: Photo -->
+      <section id="step-2" class="hidden flex flex-col gap-gutter-md">
+        <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Ajouter une photo</h2>
+        <img src="images/image_1.png" alt="Aperçu du bac signalé" class="w-full h-44 object-cover rounded-lg border border-light-outline-variant">
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <button type="button" class="min-h-[48px] px-gutter-md rounded-lg bg-light-surface-container border border-light-outline flex items-center justify-center gap-gutter-xs font-label text-label-md">
+            <i data-lucide="camera" class="w-4 h-4" aria-hidden="true"></i> Caméra
+          </button>
+          <button type="button" class="min-h-[48px] px-gutter-md rounded-lg bg-light-surface-container border border-light-outline flex items-center justify-center gap-gutter-xs font-label text-label-md">
+            <i data-lucide="image" class="w-4 h-4" aria-hidden="true"></i> Galerie
+          </button>
+        </div>
+        <button type="button" onclick="goStep(3)" class="w-full min-h-[52px] rounded-lg bg-light-primary text-light-on-primary font-label text-label-lg" data-design-text-token="label-lg">Continuer vers la position</button>
+      </section>
+
+      <!-- Step 3: GPS + Comment -->
+      <section id="step-3" class="hidden flex flex-col gap-gutter-md">
+        <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Localisation &amp; commentaire</h2>
+        <div class="p-gutter-md rounded-lg bg-light-surface-container border border-light-outline-variant flex items-center justify-between">
+          <div>
+            <p class="font-label text-label-sm text-light-on-surface-variant">Position GPS détectée</p>
+            <p class="font-mono text-mono-md text-light-on-surface tabular-nums">35.8256, 10.6369</p>
+          </div>
+          <i data-lucide="map-pin" class="w-5 h-5 text-light-primary" aria-hidden="true"></i>
+        </div>
+        <textarea rows="3" placeholder="Ajoutez une précision (ex: devant la librairie)..." class="w-full p-gutter-md rounded-lg bg-light-surface-container border border-light-outline text-body-md"></textarea>
+        <button type="button" onclick="goStep(4)" class="w-full min-h-[52px] rounded-lg bg-light-primary text-light-on-primary font-label text-label-lg" data-design-text-token="label-lg">Envoyer le signalement</button>
+      </section>
+
+      <!-- Confirmation -->
+      <section id="step-4" class="hidden flex flex-col items-center text-center gap-gutter-md py-gutter-xl">
+        <div class="w-16 h-16 rounded-full bg-eco-green-container text-on-eco-green-container flex items-center justify-center">
+          <i data-lucide="check-circle-2" class="w-8 h-8" aria-hidden="true"></i>
+        </div>
+        <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Signalement enregistré</h2>
+        <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Numéro de suivi : <span class="font-mono text-mono-md text-light-on-surface">#SIG-2026-415</span></p>
+      </section>
+    </main>
+
+    <!-- Resident Bottom Tab Bar (Shell Parity) -->
+    <nav aria-label="Navigation habitant" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] bg-light-surface-container border-t border-light-outline-variant px-gutter-sm py-gutter-sm grid grid-cols-5 gap-gutter-xs z-20">
+      <a href="#carte" class="flex flex-col items-center justify-center min-h-[48px] text-light-on-surface-variant">
+        <i data-lucide="map" class="w-5 h-5" aria-hidden="true"></i>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Carte</span>
+      </a>
+      <a href="#liste" class="flex flex-col items-center justify-center min-h-[48px] text-light-on-surface-variant">
+        <i data-lucide="list" class="w-5 h-5" aria-hidden="true"></i>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Liste</span>
+      </a>
+      <a href="#signaler" class="flex flex-col items-center justify-center min-h-[48px] text-light-primary">
+        <i data-lucide="plus-circle" class="w-5 h-5" aria-hidden="true"></i>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Signaler</span>
+      </a>
+      <a href="#passages" class="flex flex-col items-center justify-center min-h-[48px] text-light-on-surface-variant">
+        <i data-lucide="calendar-days" class="w-5 h-5" aria-hidden="true"></i>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Passages</span>
+      </a>
+      <a href="#profil" class="flex flex-col items-center justify-center min-h-[48px] text-light-on-surface-variant">
+        <i data-lucide="user" class="w-5 h-5" aria-hidden="true"></i>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Profil</span>
+      </a>
+    </nav>
+  </div>
+  <script>
+    function goStep(s) {
+      ['step-1', 'step-2', 'step-3', 'step-4'].forEach((id, idx) => {
+        document.getElementById(id).classList.toggle('hidden', idx + 1 !== s);
+      });
+      if (s <= 3) {
+        document.getElementById('step-subtitle').textContent = 'Étape ' + s + ' sur 3';
+        document.getElementById('ind-2').className = 'h-1.5 rounded-full ' + (s >= 2 ? 'bg-light-primary' : 'bg-light-outline');
+        document.getElementById('ind-3').className = 'h-1.5 rounded-full ' + (s >= 3 ? 'bg-light-primary' : 'bg-light-outline');
+      }
+    }
+    function selectType(btn) {
+      btn.parentElement.querySelectorAll('button').forEach(b => {
+        b.className = 'min-h-[88px] p-gutter-md rounded-lg bg-light-surface-container border border-light-outline text-light-on-surface flex flex-col items-center justify-center gap-gutter-xs';
+      });
+      btn.className = 'min-h-[88px] p-gutter-md rounded-lg bg-eco-green-container border-2 border-eco-green text-on-eco-green-container flex flex-col items-center justify-center gap-gutter-xs';
+    }
+    document.addEventListener('DOMContentLoaded', () => lucide.createIcons());
+  </script>
+
+
+</body></html>
