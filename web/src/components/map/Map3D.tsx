@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import mapboxgl, { type ExpressionSpecification, type GeoJSONSource } from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
-import { circle, type TruckPosition, type Zone } from '../../lib/geo';
-import type { Bin, CollectionRoute, LatLng, Prediction } from '../../types';
+import { circle, type TruckPosition, type Zone } from '@/lib/geo';
+import type { Bin, CollectionRoute, LatLng, Prediction } from '@/types';
 import { FORECAST_COLOR, ROUTE_COLOR, STATUS_COLORS, ZONE_COLOR } from './colors';
 import { MAPBOX_TOKEN } from './token';
 

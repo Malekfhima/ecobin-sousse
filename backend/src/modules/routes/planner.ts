@@ -1,7 +1,7 @@
 import { env } from '../../config/env.js';
-import { haversineKm } from '../../routing/haversine.js';
-import { optimizeOrder } from '../../routing/optimizer.js';
-import { decodePolyline, osrmRoute, osrmTable, type LatLng } from '../../routing/osrm.js';
+import { haversineKm } from './algorithms/haversine.js';
+import { optimizeOrder } from './algorithms/optimizer.js';
+import { decodePolyline, osrmRoute, osrmTable, type LatLng } from './algorithms/osrm.js';
 import { badRequest } from '../../utils/errors.js';
 import { alertsRepo } from '../alerts/repository.js';
 import { binsRepo } from '../bins/repository.js';

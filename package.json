@@ -1,0 +1,17 @@
+{
+  "name": "ecobin-sousse",
+  "private": true,
+  "description": "Commandes communes. Chaque application garde ses propres dépendances.",
+  "scripts": {
+    "setup": "npm --prefix backend install && npm --prefix web install && npm --prefix mobile install",
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:web": "npm --prefix web run dev",
+    "dev:mobile": "npm --prefix mobile start",
+    "dev:ai": "bash ai-service/dev.sh",
+    "wokwi": "npm --prefix backend run wokwi",
+    "build": "npm --prefix backend run build && npm --prefix web run build",
+    "lint": "npm --prefix backend run lint && npm --prefix web run lint && npm --prefix mobile run lint",
+    "test": "npm --prefix backend test && npm run test:ai",
+    "test:ai": "cd ai-service && .venv/bin/python -m pytest"
+  }
+}

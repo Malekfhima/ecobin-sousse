@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Button, Screen, type IconName } from '../components/ui';
-import { useSession } from '../lib/session';
-import { colors } from '../theme';
+import { Button, Screen, type IconName } from '@/components/ui';
+import { useSession } from '@/lib/session';
+import { colors } from '@/theme';
 
 const SLIDES: Array<{ icon: IconName; title: string; body: string }> = [
   { icon: 'map-outline', title: 'Trouvez un bac libre autour de vous', body: 'Localisez les bacs disponibles près de chez vous, en temps réel.' },

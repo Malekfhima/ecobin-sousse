@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import type { BinStatus } from '../../types';
+import type { BinStatus } from '@/types';
 import { FORECAST_COLOR as PREDICTED, STATUS_COLORS } from './colors';
 
 interface Bin3DProps {

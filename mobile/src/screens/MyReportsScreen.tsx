@@ -1,9 +1,9 @@
 import { StyleSheet, Text, View } from 'react-native';
-import { Badge, Card, List, Screen, Title } from '../components/ui';
-import { useList } from '../lib/hooks';
-import { formatDate, REPORT_STATUS, REPORT_TYPES } from '../lib/labels';
-import { colors } from '../theme';
-import type { Report } from '../types';
+import { Badge, Card, List, Screen, Title } from '@/components/ui';
+import { useList } from '@/hooks/useList';
+import { formatDate, REPORT_STATUS, REPORT_TYPES } from '@/lib/labels';
+import { colors } from '@/theme';
+import type { Report } from '@/types';
 
 export default function MyReportsScreen() {
   const list = useList<Report>('/reports/mine');

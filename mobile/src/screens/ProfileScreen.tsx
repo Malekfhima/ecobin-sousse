@@ -2,10 +2,10 @@ import { useState } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
-import { Button, Card, ErrorBox, Field, Screen, type IconName } from '../components/ui';
-import { api, errorMessage } from '../lib/api';
-import { useSession } from '../lib/session';
-import { colors, radius } from '../theme';
+import { Button, Card, ErrorBox, Field, Screen, type IconName } from '@/components/ui';
+import { api, errorMessage } from '@/lib/api';
+import { useSession } from '@/lib/session';
+import { colors, radius } from '@/theme';
 
 export default function ProfileScreen() {
   const navigation = useNavigation();

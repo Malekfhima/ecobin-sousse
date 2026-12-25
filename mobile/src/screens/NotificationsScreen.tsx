@@ -1,10 +1,10 @@
 import { Pressable, StyleSheet, Text } from 'react-native';
-import { Card, List, Screen } from '../components/ui';
-import { api } from '../lib/api';
-import { useList } from '../lib/hooks';
-import { formatDate } from '../lib/labels';
-import { colors } from '../theme';
-import type { AppNotification } from '../types';
+import { Card, List, Screen } from '@/components/ui';
+import { api } from '@/lib/api';
+import { useList } from '@/hooks/useList';
+import { formatDate } from '@/lib/labels';
+import { colors } from '@/theme';
+import type { AppNotification } from '@/types';
 
 export default function NotificationsScreen() {
   const list = useList<AppNotification>('/notifications');

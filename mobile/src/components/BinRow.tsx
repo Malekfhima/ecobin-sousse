@@ -1,8 +1,8 @@
 import { Linking, StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import { BIN_STATUS, formatDistance } from '../lib/labels';
-import { colors } from '../theme';
-import type { Bin } from '../types';
+import { BIN_STATUS, formatDistance } from '@/lib/labels';
+import { colors } from '@/theme';
+import type { Bin } from '@/types';
 import { Badge, Card, IconButton } from './ui';
 
 export function BinRow({ bin }: { bin: Bin }) {

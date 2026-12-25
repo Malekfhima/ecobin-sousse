@@ -3,9 +3,9 @@ import {
   AlertOctagon, AlertTriangle, BatteryWarning, CheckCircle2, Clock, Flame, Navigation, PauseCircle, Wrench, XCircle,
   type LucideIcon,
 } from 'lucide-react';
-import type { AnomalySeverity, Prediction, Recommendation } from '../../types';
-import type { AlertState, AlertType, BinStatus, DriverStatus, ReportState, RouteStatus, TruckStatus } from '../../types';
-import { Badge, type Tone } from '.';
+import type { AnomalySeverity, Prediction, Recommendation } from '@/types';
+import type { AlertState, AlertType, BinStatus, DriverStatus, ReportState, RouteStatus, TruckStatus } from '@/types';
+import { Badge, type Tone } from '@/components/ui';
 
 type Meta = { label: string; tone: Tone; icon: LucideIcon };
 

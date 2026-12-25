@@ -4,12 +4,13 @@ import { Ionicons } from '@expo/vector-icons';
 import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 import { File } from 'expo-file-system';
 import * as ImagePicker from 'expo-image-picker';
-import { Button, Card, ErrorBox, Field, Screen, Title } from '../components/ui';
-import { api, errorMessage } from '../lib/api';
-import { getPosition, type Position } from '../lib/hooks';
-import { REPORT_TYPES } from '../lib/labels';
-import { colors, radius } from '../theme';
-import type { Report, ReportType, TabParams } from '../types';
+import { Button, Card, ErrorBox, Field, Screen, Title } from '@/components/ui';
+import { api, errorMessage } from '@/lib/api';
+import { getPosition, type Position } from '@/lib/location';
+import { REPORT_TYPES } from '@/lib/labels';
+import { canOpenSettings, openSettings, PermissionError } from '@/lib/permissions';
+import { colors, radius } from '@/theme';
+import type { Report, ReportType, TabParams } from '@/types';
 
 const PICKER: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], quality: 0.6 };
 const STEPS = 3;
@@ -39,6 +40,7 @@ export default function ReportScreen({ route, navigation }: BottomTabScreenProps
   const [description, setDescription] = useState('');
   const [position, setPosition] = useState<Position | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [blocked, setBlocked] = useState(false);
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState<Report | null>(null);
 
@@ -63,6 +65,7 @@ export default function ReportScreen({ route, navigation }: BottomTabScreenProps
       await action();
     } catch (e) {
       setError(errorMessage(e));
+      setBlocked(e instanceof PermissionError && e.blocked && canOpenSettings);
     } finally {
       setBusy(false);
     }
@@ -70,8 +73,9 @@ export default function ReportScreen({ route, navigation }: BottomTabScreenProps
 
   const pick = (source: 'camera' | 'library') =>
     attempt(async () => {
-      if (source === 'camera' && !(await ImagePicker.requestCameraPermissionsAsync()).granted) {
-        throw new Error('Appareil photo refusé. Autorisez-le dans les réglages du téléphone.');
+      if (source === 'camera') {
+        const { granted, canAskAgain } = await ImagePicker.requestCameraPermissionsAsync();
+        if (!granted) throw new PermissionError('Appareil photo refusé. Autorisez-le pour prendre une photo.', !canAskAgain);
       }
       const result = await (source === 'camera' ? ImagePicker.launchCameraAsync(PICKER) : ImagePicker.launchImageLibraryAsync(PICKER));
       if (!result.canceled) setPhoto(result.assets[0]);
@@ -113,7 +117,7 @@ export default function ReportScreen({ route, navigation }: BottomTabScreenProps
         {Array.from({ length: STEPS }, (_, i) => <View key={i} style={[styles.bar, i < step && styles.barActive]} />)}
       </View>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <ErrorBox message={error} />
+        <ErrorBox message={error} onRetry={blocked ? openSettings : undefined} retryLabel="Réglages" />
         {binId && (
           <Card style={styles.bin}>
             <Text style={styles.binText}>Bac concerné : {binId}</Text>

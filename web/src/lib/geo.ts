@@ -1,4 +1,4 @@
-import type { Bin, CollectionRoute, LatLng } from '../types';
+import type { Bin, CollectionRoute, LatLng } from '@/types';
 
 export interface Zone {
   name: string;

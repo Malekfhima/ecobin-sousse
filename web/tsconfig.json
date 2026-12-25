@@ -18,7 +18,10 @@
     "jsx": "react-jsx",
     "noEmit": true,
     "strict": true,
-    "noUnusedLocals": true
+    "noUnusedLocals": true,
+    "paths": {
+      "@/*": ["./src/*"]
+    }
   },
   "exclude": [
     "dist"

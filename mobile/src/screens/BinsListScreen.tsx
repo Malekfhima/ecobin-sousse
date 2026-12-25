@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { BinRow } from '../components/BinRow';
-import { Field, List, Screen, Title } from '../components/ui';
-import { useList } from '../lib/hooks';
-import type { Bin } from '../types';
+import { BinRow } from '@/components/BinRow';
+import { Field, List, Screen, Title } from '@/components/ui';
+import { useList } from '@/hooks/useList';
+import type { Bin } from '@/types';
 
 const normalize = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 

@@ -1,8 +1,8 @@
 import { StyleSheet, Text } from 'react-native';
-import { Card, List, Screen } from '../components/ui';
-import { useList } from '../lib/hooks';
-import { colors } from '../theme';
-import type { CollectionSlot } from '../types';
+import { Card, List, Screen } from '@/components/ui';
+import { useList } from '@/hooks/useList';
+import { colors } from '@/theme';
+import type { CollectionSlot } from '@/types';
 
 const DAYS = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
 const dayLabel = (day: string | number) => (typeof day === 'number' ? DAYS[day % 7] : day);

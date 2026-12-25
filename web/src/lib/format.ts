@@ -1,4 +1,4 @@
-import type { Bin, LatLng } from '../types';
+import type { Bin, LatLng } from '@/types';
 
 export const DISTRICTS: Array<{ value: string; label: string }> = [
   { value: 'Centre', label: 'Centre' },

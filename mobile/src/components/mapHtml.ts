@@ -1,5 +1,5 @@
-import type { Bin } from '../types';
-import type { Position } from '../lib/hooks';
+import type { Bin } from '@/types';
+import type { Position } from '@/lib/location';
 
 const TOKEN = process.env.EXPO_PUBLIC_MAPBOX_TOKEN ?? '';
 

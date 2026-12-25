@@ -1,7 +1,7 @@
 /** Conversion des reponses de l'API (snake_case) vers les types de l'interface. */
 import type {
   AiStatus, AlertItem, Anomaly, Bin, BinInput, CitizenReport, CollectionRoute, Driver, DriverInput, Kpis, Prediction, RoutePlan, Truck, TruckInput, TruckIssue,
-} from '../types';
+} from '@/types';
 import { API_URL } from './api';
 
 const num = (v: unknown): number | null => (v === null || v === undefined ? null : Number(v));

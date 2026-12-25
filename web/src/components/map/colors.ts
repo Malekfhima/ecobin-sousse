@@ -1,4 +1,4 @@
-import type { BinStatus } from '../../types';
+import type { BinStatus } from '@/types';
 
 /** Memes couleurs que les marqueurs 2D (index.css), pour les rendus WebGL. */
 export const STATUS_COLORS: Record<BinStatus, string> = {

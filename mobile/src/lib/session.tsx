@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import type { User } from '../types';
+import type { User } from '@/types';
 import { api, setToken, setUnauthorizedHandler } from './api';
 import { storage } from './storage';
 

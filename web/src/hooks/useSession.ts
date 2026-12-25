@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { api, clearToken, getToken, saveToken, setSessionExpiredHandler } from '../lib/api';
-import type { User } from '../types';
+import { api, clearToken, getToken, saveToken, setSessionExpiredHandler } from '@/lib/api';
+import type { User } from '@/types';
 
 /** Session de l'utilisateur : restauree au chargement grace au jeton enregistre. */
 export function useSession() {

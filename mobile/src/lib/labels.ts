@@ -1,5 +1,5 @@
-import type { BinStatus, ReportStatus, ReportType } from '../types';
-import { colors } from '../theme';
+import type { BinStatus, ReportStatus, ReportType } from '@/types';
+import { colors } from '@/theme';
 
 export interface Tone {
   label: string;

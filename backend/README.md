@@ -25,7 +25,8 @@ npm run dev
 - `npm run simulate` : simule les capteurs des bacs enregistres (`-- --fire BIN-001` : incendie)
 - `npm run wokwi` : relaie une carte simulee dans Wokwi vers le broker local (broker public, essais seulement)
 - `npm run demo:history` : 30 jours de mesures simulees pour essayer l'IA (`-- --days N`, `-- --clear` pour les retirer)
-- `npm test` : tests Vitest + Supertest (exige `mongod` ; base temporaire separee)
+- `npm run test:unit`, `npm run test:integration` : une partie des tests
+- `npm test` : tous les tests Vitest + Supertest (exige `mongod` ; base temporaire separee)
 - `npm run lint` : tsc --noEmit
 
 ## Variables d'environnement
@@ -42,7 +43,7 @@ users, bins, measurements (time series), alerts, trucks, drivers, routes (stops 
 predictions, anomalies, model_versions.
 
 ## Endpoints (prefixe /api/v1)
-Documentation interactive : http://localhost:4000/docs. Liste : `docs/DOCUMENTATION.txt`.
+Documentation interactive : http://localhost:4000/docs. Liste : [docs/api.md](../docs/api.md).
 
 ## Temps reel (Socket.IO)
 Evenements : bin:update, alert:new, alert:update, route:update, report:new, notification:new, bin:prediction, bin:anomaly.

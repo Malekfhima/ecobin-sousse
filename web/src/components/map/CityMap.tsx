@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import type { TruckPosition, Zone } from '../../lib/geo';
-import type { Bin, CollectionRoute, LatLng } from '../../types';
+import type { TruckPosition, Zone } from '@/lib/geo';
+import type { Bin, CollectionRoute, LatLng } from '@/types';
 import { ROUTE_COLOR, ZONE_COLOR } from './colors';
 
 export const SOUSSE: LatLng = [35.8256, 10.6369];

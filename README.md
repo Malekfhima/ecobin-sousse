@@ -7,11 +7,11 @@ tournées de collecte optimisées et signalements des habitants.
 |---|---|
 | `backend/` | API REST, MQTT et Socket.IO (Node, Express, MongoDB) |
 | `web/` | Espace municipalité et espace chauffeur (React, Vite) |
-| `ai-service/` | Prévision du remplissage et anomalies des capteurs (Python, FastAPI) |
-| `hardware/` | Boîtier 3D du capteur : modèle OpenSCAD, fichiers STL, guide de montage |
 | `mobile/` | Application des habitants (Expo) |
+| `ai-service/` | Prévision du remplissage et anomalies des capteurs (Python, FastAPI) |
+| `iot/` | [Bac connecté](iot/README.md) : programme ESP32, câblage Wokwi, boîtier 3D |
 | `mosquitto/` | Configuration du broker MQTT pour Docker |
-| `docs/` | [Documentation détaillée](docs/DOCUMENTATION.txt) |
+| `docs/` | [Documentation](docs/README.md), dont l'[architecture](docs/architecture.md) |
 
 Les dossiers `web/design/` et `mobile/design/` contiennent les maquettes d'origine : ne pas les modifier.
 
@@ -74,9 +74,12 @@ aux bacs existants (`npm run demo:history -- --clear` les retire). Un modèle en
 
 ## Vérifier
 
+Depuis la racine :
+
 ```bash
-cd backend && npm run lint && npm test
-cd web && npm run lint && npm run build
-cd mobile && npm run lint
-cd ai-service && .venv/bin/python -m pytest
+npm run lint     # types de backend, web et mobile
+npm test         # tests du backend, puis de l'IA
+npm run build    # backend et web
 ```
+
+Les autres commandes communes (`npm run setup`, `dev:backend`, `dev:web`, `dev:mobile`, `dev:ai`) sont dans `package.json`.

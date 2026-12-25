@@ -1,10 +1,10 @@
 import { Loader2, Recycle } from 'lucide-react';
-import { AdminApp } from './components/admin/AdminApp';
-import { DriverApp } from './components/driver/DriverApp';
-import { LoginView } from './components/LoginView';
-import { Button, ToastProvider } from './components/ui';
-import { useSession } from './hooks/useSession';
-import { useTheme } from './hooks/useTheme';
+import { AdminApp } from '@/features/admin/AdminApp';
+import { DriverApp } from '@/features/driver/DriverApp';
+import { LoginView } from '@/features/auth/LoginView';
+import { Button, ToastProvider } from '@/components/ui';
+import { useSession } from '@/hooks/useSession';
+import { useTheme } from '@/hooks/useTheme';
 
 export default function App() {
   const { user, restoring, login, logout } = useSession();

@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Button, ErrorBox, Field, Screen } from '../components/ui';
-import { apiUrl, errorMessage } from '../lib/api';
-import { useSession } from '../lib/session';
-import { colors } from '../theme';
+import { Button, ErrorBox, Field, Screen } from '@/components/ui';
+import { apiUrl, errorMessage } from '@/lib/api';
+import { useSession } from '@/lib/session';
+import { colors } from '@/theme';
 
 export default function LoginScreen() {
   const { login, register } = useSession();
