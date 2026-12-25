@@ -3,9 +3,10 @@ export default defineConfig({
   test: {
     globals: true,
     environment: 'node',
+    globalSetup: ['./tests/globalSetup.ts'],
     setupFiles: ['./tests/setup.ts'],
     testTimeout: 20000,
-    fileParallelism: false,
+    poolOptions: { forks: { minForks: 1, maxForks: 3 } },
     exclude: ['**/node_modules/**', '**/dist/**'],
   },
 });

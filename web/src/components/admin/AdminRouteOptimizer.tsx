@@ -1,444 +1,190 @@
-import React, { useMemo, useState } from 'react';
-import {
-  CheckCircle2,
-  Flame,
-  Navigation,
-  Send,
-  Sparkles,
-} from 'lucide-react';
-import { Bin, CollectionRoute, Driver, Truck } from '../../types';
+import { useEffect, useMemo, useState } from 'react';
+import { CheckCircle2, Clock, Flag, Fuel, Route, Send, Sparkles, Trash2 } from 'lucide-react';
+import type { Actions } from '../../hooks/useAppData';
+import { byUrgency, formatDateTime, formatDuration, formatNumber, matches } from '../../lib/format';
+import type { AdminRoute, Bin, CollectionRoute, Driver, RoutePlan, Truck } from '../../types';
+import { CityMap } from '../map/CityMap';
+import { Badge, Button, Card, EmptyState, Field, PageHeader, Select, StatCard, Table, useRun } from '../ui';
+import { ROUTE_STATUS, StatusBadge } from '../ui/status';
 
 interface AdminRouteOptimizerProps {
   bins: Bin[];
   drivers: Driver[];
   trucks: Truck[];
-  activeRoute: CollectionRoute;
-  searchQuery: string;
-  onSaveRoute: (route: CollectionRoute) => void;
-  onOpenDriverView: () => void;
+  routes: CollectionRoute[];
+  search: string;
+  extraBinIds: string[];
+  onSent: () => void;
+  onNavigate: (route: AdminRoute) => void;
+  actions: Actions;
 }
 
-const DEPOT = { x: 18, y: 78 };
+const isUrgent = (b: Bin) => b.status === 'FIRE' || b.status === 'CRITICAL';
 
-function computeOptimalOrder(selectedBins: Bin[]): Bin[] {
-  if (selectedBins.length <= 1) return selectedBins;
-  // Fire bins are ALWAYS Priority 1 first
-  const fires = selectedBins.filter((b) => b.status === 'FIRE');
-  const others = selectedBins.filter((b) => b.status !== 'FIRE');
-  const ordered: Bin[] = [...fires];
-  let current = fires[fires.length - 1]
-    ? { x: fires[fires.length - 1].x, y: fires[fires.length - 1].y }
-    : DEPOT;
-  const remaining = [...others];
+export function AdminRouteOptimizer({ bins, drivers, trucks, routes, search, extraBinIds, onSent, onNavigate, actions }: AdminRouteOptimizerProps) {
+  const run = useRun();
+  const [driverId, setDriverId] = useState('');
+  const [truckCode, setTruckCode] = useState('');
+  /** Bacs retires a la main de la selection automatique. */
+  const [excluded, setExcluded] = useState<string[]>([]);
+  const [plan, setPlan] = useState<RoutePlan | null>(null);
+  const [busy, setBusy] = useState(false);
 
-  while (remaining.length > 0) {
-    let bestIdx = 0;
-    let bestDist = Infinity;
-    for (let i = 0; i < remaining.length; i++) {
-      const dx = remaining[i].x - current.x;
-      const dy = remaining[i].y - current.y;
-      const d = Math.hypot(dx, dy);
-      if (d < bestDist) {
-        bestDist = d;
-        bestIdx = i;
-      }
-    }
-    const [next] = remaining.splice(bestIdx, 1);
-    ordered.push(next);
-    current = { x: next.x, y: next.y };
-  }
-  return ordered;
-}
-
-export const AdminRouteOptimizer: React.FC<AdminRouteOptimizerProps> = ({
-  bins,
-  drivers,
-  trucks,
-  activeRoute,
-  searchQuery,
-  onSaveRoute,
-  onOpenDriverView,
-}) => {
-  const [selectedDriverId, setSelectedDriverId] = useState(activeRoute.driverId);
-  const [selectedTruckId, setSelectedTruckId] = useState(activeRoute.truckId);
-  const [optimizedFeedback, setOptimizedFeedback] = useState<string | null>(null);
-
-  const eligibleBins = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    return bins
-      .filter((b) => b.status === 'FIRE' || b.fill >= 80 || activeRoute.stops.some((s) => s.binId === b.id))
-      .filter((b) =>
-        q
-          ? b.id.toLowerCase().includes(q) ||
-            b.address.toLowerCase().includes(q) ||
-            b.district.toLowerCase().includes(q)
-          : true
-      )
-      .sort((a, b) => {
-        if (a.status === 'FIRE' && b.status !== 'FIRE') return -1;
-        if (b.status === 'FIRE' && a.status !== 'FIRE') return 1;
-        return b.fill - a.fill;
-      });
-  }, [bins, activeRoute.stops, searchQuery]);
-
-  const [includedIds, setIncludedIds] = useState<string[]>(() =>
-    activeRoute.stops.map((s) => s.binId)
+  const onRoute = useMemo(
+    () => new Set(routes.filter((r) => r.status === 'IN_PROGRESS').flatMap((r) => r.stops.filter((s) => !s.collected).map((s) => s.binId))),
+    [routes]
   );
+  const candidates = useMemo(
+    () => bins.filter((b) => (isUrgent(b) || extraBinIds.includes(b.id)) && !onRoute.has(b.id)).sort(byUrgency),
+    [bins, extraBinIds, onRoute]
+  );
+  const included = useMemo(() => candidates.filter((b) => !excluded.includes(b.id)), [candidates, excluded]);
+  const includedKey = included.map((b) => b.id).sort().join();
+  useEffect(() => setPlan(null), [includedKey]); // l'itineraire calcule ne correspond plus
 
-  const orderedSelectedBins = useMemo(() => {
-    const chosen = bins.filter((b) => includedIds.includes(b.id));
-    return computeOptimalOrder(chosen);
-  }, [bins, includedIds]);
+  const freeDrivers = drivers.filter((d) => d.status === 'Disponible');
+  const freeTrucks = trucks.filter((t) => t.status === 'Disponible');
+  const chosenDriver = freeDrivers.find((d) => d.id === driverId);
+  const chosenTruck = freeTrucks.find((t) => t.code === truckCode);
+  const order = useMemo(() => (plan ? new Map(plan.stops.map((s, i) => [s.binId, i + 1])) : undefined), [plan]);
+  const listed = [...candidates]
+    .sort((a, b) => (order?.get(a.id) ?? 999) - (order?.get(b.id) ?? 999))
+    .filter((b) => matches(search, b.id, b.address, b.district));
 
-  const metrics = useMemo(() => {
-    if (orderedSelectedBins.length === 0) {
-      return { distanceKm: 0, durationMin: 0, avoided: bins.length, fuelSavedL: 0 };
-    }
-    let totalUnits = 0;
-    let prev = DEPOT;
-    orderedSelectedBins.forEach((b) => {
-      totalUnits += Math.hypot(b.x - prev.x, b.y - prev.y);
-      prev = { x: b.x, y: b.y };
-    });
-    const distanceKm = Number(Math.max(2.4, totalUnits * 0.14).toFixed(1));
-    const durationMin = Math.round(distanceKm * 3.1 + orderedSelectedBins.length * 4);
-    const avoided = Math.max(0, bins.length - orderedSelectedBins.length);
-    const fuelSavedL = Number((avoided * 0.34).toFixed(1));
-    return { distanceKm, durationMin, avoided, fuelSavedL };
-  }, [orderedSelectedBins, bins.length]);
-
-  const polylinePoints = useMemo(() => {
-    const pts = [DEPOT, ...orderedSelectedBins.map((b) => ({ x: b.x, y: b.y }))];
-    return pts.map((p) => `${p.x * 7},${p.y * 4.4}`).join(' ');
-  }, [orderedSelectedBins]);
-
-  const toggleBin = (id: string) => {
-    setIncludedIds((prev) =>
-      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
-    );
-    setOptimizedFeedback(null);
+  const calculate = async () => {
+    setBusy(true);
+    await run(actions.previewRoute(included.map((b) => b.id)).then(setPlan));
+    setBusy(false);
   };
-
-  const handleCalculateAndSend = () => {
-    if (orderedSelectedBins.length === 0) return;
-    const driver = drivers.find((d) => d.id === selectedDriverId) ?? drivers[0];
-    const newRoute: CollectionRoute = {
-      id: activeRoute.id,
-      driverId: driver.id,
-      driverName: driver.name,
-      truckId: selectedTruckId,
-      departureTime: activeRoute.departureTime,
-      distanceKm: metrics.distanceKm,
-      durationMin: metrics.durationMin,
-      fuelSavedL: metrics.fuelSavedL,
-      status: 'PLANIFIÉE',
-      stops: orderedSelectedBins.map((b) => ({
-        binId: b.id,
-        priority: b.status === 'FIRE' ? 'P1' : 'P2',
-        collected: false,
-      })),
-    };
-    onSaveRoute(newRoute);
-    setOptimizedFeedback(
-      `Tournée ${newRoute.id} optimisée (${metrics.distanceKm.toFixed(1).replace('.', ',')} km) et envoyée à ${driver.name}.`
+  const send = async () => {
+    if (!chosenDriver || !chosenTruck) return;
+    setBusy(true);
+    const ok = await run(
+      actions.sendRoute(included.map((b) => b.id), chosenDriver.id, chosenTruck.code),
+      `Tournée envoyée à ${chosenDriver.name}.`
     );
+    setBusy(false);
+    if (ok) {
+      setPlan(null);
+      setExcluded([]);
+      onSent();
+    }
   };
 
   return (
-    <main className="flex-1 p-4 lg:p-6 grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-      {/* Left Config & Eligible Bins */}
-      <section className="lg:col-span-5 bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant rounded-xl p-5 flex flex-col justify-between gap-5">
-        <div className="flex flex-col gap-5">
-          <div>
-            <h1 className="font-headline text-xl font-bold text-light-on-surface dark:text-dark-on-surface">
-              Génération de tournée optimale
-            </h1>
-            <p className="text-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mt-0.5">
-              Sélection automatique : priorité 1 incendie, priorité 2 remplissage ≥ 80 %.
-            </p>
-          </div>
+    <>
+      <PageHeader title="Tournées de collecte" subtitle="Les incendies passent en premier, puis le trajet le plus court entre les bacs pleins." />
 
+      <div className="grid grid-cols-1 lg:grid-cols-5 gap-4">
+        <Card className="lg:col-span-2 p-5 flex flex-col gap-5">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant mb-1.5">
-                Chauffeur
-              </label>
-              <select
-                value={selectedDriverId}
-                onChange={(e) => setSelectedDriverId(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline dark:border-dark-outline text-sm"
+            <Field label="Chauffeur">
+              <Select
+                value={chosenDriver ? driverId : ''}
+                onChange={(e) => {
+                  setDriverId(e.target.value);
+                  const usual = drivers.find((d) => d.id === e.target.value)?.truckCode;
+                  if (usual && freeTrucks.some((t) => t.code === usual)) setTruckCode(usual);
+                }}
               >
-                {drivers
-                  .filter((d) => d.status !== 'Hors service')
-                  .map((d) => (
-                    <option key={d.id} value={d.id}>
-                      {d.name}
-                    </option>
-                  ))}
-              </select>
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant mb-1.5">
-                Camion-benne
-              </label>
-              <select
-                value={selectedTruckId}
-                onChange={(e) => setSelectedTruckId(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline dark:border-dark-outline text-sm"
-              >
-                {trucks.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.id} ({t.tonnage} tonnes)
-                  </option>
-                ))}
-              </select>
-            </div>
+                <option value="" disabled>{freeDrivers.length ? 'Choisir' : 'Aucun disponible'}</option>
+                {freeDrivers.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
+              </Select>
+            </Field>
+            <Field label="Camion">
+              <Select value={chosenTruck ? truckCode : ''} onChange={(e) => setTruckCode(e.target.value)}>
+                <option value="" disabled>{freeTrucks.length ? 'Choisir' : 'Aucun disponible'}</option>
+                {freeTrucks.map((t) => <option key={t.id} value={t.code}>{t.code} ({t.capacityM3} m³)</option>)}
+              </Select>
+            </Field>
           </div>
-
-          {/* Ordered Eligible Bins */}
-          <div className="flex flex-col gap-2">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-light-on-surface dark:text-dark-on-surface">
-                Bacs éligibles sélectionnés ({orderedSelectedBins.length} / {eligibleBins.length})
-              </span>
-              <span className="text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                Ordre optimal TSP
-              </span>
-            </div>
-
-            <div className="flex flex-col gap-2 max-h-[340px] overflow-y-auto pr-1">
-              {eligibleBins.map((bin) => {
-                const orderIdx = orderedSelectedBins.findIndex((x) => x.id === bin.id);
-                const included = orderIdx !== -1;
-                const isFire = bin.status === 'FIRE';
-
-                return (
-                  <button
-                    key={bin.id}
-                    type="button"
-                    onClick={() => toggleBin(bin.id)}
-                    className={`w-full flex items-center justify-between gap-2 p-3 rounded-xl border text-left transition-all ${
-                      included && isFire
-                        ? 'bg-critical-container text-on-critical-container border-critical-red'
-                        : included
-                        ? 'bg-light-surface-container-low dark:bg-dark-surface-container-low border-light-outline dark:border-dark-outline text-light-on-surface dark:text-dark-on-surface'
-                        : 'bg-transparent border-dashed border-light-outline dark:border-dark-outline text-light-on-surface-variant dark:text-dark-on-surface-variant opacity-65'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <span
-                        className={`w-6 h-6 rounded-full text-xs font-semibold flex items-center justify-center tabular-nums shrink-0 ${
-                          included && isFire
-                            ? 'bg-critical-red text-on-critical-red'
-                            : included
-                            ? 'bg-navy-sidebar text-on-navy-sidebar'
-                            : 'bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface-variant'
-                        }`}
-                      >
-                        {included ? orderIdx + 1 : '+'}
-                      </span>
-                      <span className="font-mono text-xs font-semibold shrink-0">
-                        {bin.id}
-                      </span>
-                      <span className="text-sm truncate">{bin.address}</span>
-                    </div>
-                    <span className="text-xs font-semibold whitespace-nowrap shrink-0 tabular-nums">
-                      {isFire ? `P1 • Feu (${bin.fill} %)` : `P2 • ${bin.fill} %`}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-
-        <div className="flex flex-col gap-2">
-          <button
-            type="button"
-            onClick={handleCalculateAndSend}
-            disabled={orderedSelectedBins.length === 0}
-            className="w-full inline-flex items-center justify-center gap-2 min-h-[48px] px-5 rounded-xl bg-light-primary text-light-on-primary text-sm font-semibold hover:opacity-95 disabled:opacity-50"
-          >
-            <Sparkles className="w-5 h-5" aria-hidden="true" />
-            <span>Calculer et envoyer la tournée</span>
-          </button>
-
-          {optimizedFeedback && (
-            <div className="p-3 rounded-xl bg-eco-green-container text-on-eco-green-container text-xs font-semibold flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
-                {optimizedFeedback}
-              </span>
-              <button
-                type="button"
-                onClick={onOpenDriverView}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-light-primary text-light-on-primary whitespace-nowrap shrink-0"
-              >
-                <Send className="w-3 h-3" aria-hidden="true" />
-                Voir
-              </button>
-            </div>
+          {(drivers.length === 0 || trucks.length === 0) && (
+            <Button variant="ghost" size="sm" onClick={() => onNavigate('fleet')}>Ajouter un chauffeur ou un camion</Button>
           )}
-        </div>
-      </section>
 
-      {/* Right Map Polyline & Savings */}
-      <section className="lg:col-span-7 flex flex-col gap-4">
-        {/* Savings Summary */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div className="bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant rounded-xl p-3.5">
-            <p className="text-xs font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant">
-              Distance totale
-            </p>
-            <p className="font-headline text-xl font-bold text-light-on-surface dark:text-dark-on-surface tabular-nums mt-0.5">
-              {metrics.distanceKm.toFixed(1).replace('.', ',')} km
-            </p>
-          </div>
-          <div className="bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant rounded-xl p-3.5">
-            <p className="text-xs font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant">
-              Durée estimée
-            </p>
-            <p className="font-headline text-xl font-bold text-light-on-surface dark:text-dark-on-surface tabular-nums mt-0.5">
-              {metrics.durationMin} min
-            </p>
-          </div>
-          <div className="bg-eco-green-container border border-eco-green rounded-xl p-3.5">
-            <p className="text-xs font-semibold text-on-eco-green-container">
-              Bacs vides évités
-            </p>
-            <p className="font-headline text-xl font-bold text-on-eco-green-container tabular-nums mt-0.5">
-              {metrics.avoided} / {bins.length}
-            </p>
-          </div>
-          <div className="bg-smart-accent-container border border-smart-accent rounded-xl p-3.5">
-            <p className="text-xs font-semibold text-on-smart-accent-container">
-              Carburant économisé
-            </p>
-            <p className="font-headline text-xl font-bold text-on-smart-accent-container tabular-nums mt-0.5">
-              {metrics.fuelSavedL.toFixed(1).replace('.', ',')} L
-            </p>
-          </div>
-        </div>
-
-        {/* Numbered Polyline Map */}
-        <div className="flex-1 relative rounded-xl border border-light-outline dark:border-dark-outline bg-light-surface-container-low dark:bg-dark-surface-container-low overflow-hidden min-h-[420px]">
-          <svg
-            viewBox="0 0 700 440"
-            className="w-full h-full object-cover"
-            role="img"
-            aria-label="Itinéraire numéroté de la tournée à Sousse"
-          >
-            <rect
-              width="700"
-              height="440"
-              className="fill-light-surface-container-low dark:fill-[#131b2e]"
-            />
-            <path
-              d="M 550 0 Q 575 140 600 280 T 635 440 L 700 440 L 700 0 Z"
-              className="fill-smart-accent-container dark:fill-[#0c2d48]"
-            />
-            <path
-              d="M 60 220 L 580 230"
-              className="stroke-white dark:stroke-dark-surface-container-high"
-              strokeWidth="8"
-            />
-            <path
-              d="M 350 40 L 380 410"
-              className="stroke-white dark:stroke-dark-surface-container-high"
-              strokeWidth="8"
-            />
-            <path
-              d="M 100 105 L 555 130"
-              className="stroke-light-outline dark:stroke-dark-outline"
-              strokeWidth="5"
-            />
-
-            {/* Optimal Route Polyline */}
-            {orderedSelectedBins.length > 0 && (
-              <polyline
-                points={polylinePoints}
-                fill="none"
-                stroke="#0EA5E9"
-                strokeWidth="4.5"
-                strokeDasharray="10 6"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="route-flow-line"
-              />
+          <div className="flex-1 flex flex-col gap-2 min-h-0">
+            <h2 className="text-xs font-semibold">Bacs à collecter ({included.length} / {candidates.length})</h2>
+            {candidates.length === 0 ? (
+              <EmptyState icon={CheckCircle2} title="Rien à collecter" text="Aucun bac n’est plein. Vous pouvez en ajouter depuis la carte." />
+            ) : (
+              <ul className="flex flex-col gap-2 max-h-[380px] overflow-y-auto pr-1">
+                {listed.map((bin) => (
+                  <li key={bin.id}>
+                    <label className="flex items-center gap-3 p-3 rounded-xl border border-outline-variant bg-surface-container-low cursor-pointer has-checked:border-primary">
+                      <input
+                        type="checkbox"
+                        className="accent-primary w-4 h-4 shrink-0"
+                        checked={!excluded.includes(bin.id)}
+                        onChange={() => setExcluded((prev) => (prev.includes(bin.id) ? prev.filter((x) => x !== bin.id) : [...prev, bin.id]))}
+                      />
+                      {order?.has(bin.id) && (
+                        <span className="w-6 h-6 rounded-full bg-navy text-on-navy text-xs font-semibold flex items-center justify-center shrink-0">{order.get(bin.id)}</span>
+                      )}
+                      <span className="min-w-0 flex-1">
+                        <span className="block font-mono text-xs font-semibold">{bin.id}</span>
+                        <span className="block text-sm truncate">{bin.address}</span>
+                      </span>
+                      <Badge tone={bin.status === 'FIRE' ? 'fire' : bin.status === 'CRITICAL' ? 'critical' : 'neutral'}>
+                        {bin.status === 'FIRE' ? 'Incendie' : `${bin.fill} %`}
+                      </Badge>
+                    </label>
+                  </li>
+                ))}
+              </ul>
             )}
-
-            {/* Depot */}
-            <circle cx={DEPOT.x * 7} cy={DEPOT.y * 4.4} r="15" fill="#0F172A" stroke="#FFFFFF" strokeWidth="2.5" />
-            <text
-              x={DEPOT.x * 7}
-              y={DEPOT.y * 4.4 + 4}
-              textAnchor="middle"
-              fill="#FFFFFF"
-              fontSize="11"
-              fontWeight="700"
-            >
-              D
-            </text>
-
-            {/* Ordered Stops */}
-            {orderedSelectedBins.map((bin, idx) => {
-              const cx = bin.x * 7;
-              const cy = bin.y * 4.4;
-              const isFire = bin.status === 'FIRE';
-              return (
-                <g key={bin.id}>
-                  {isFire && (
-                    <circle cx={cx} cy={cy} r="22" fill="#DC2626" fillOpacity="0.24" />
-                  )}
-                  <circle
-                    cx={cx}
-                    cy={cy}
-                    r="15"
-                    fill={isFire ? '#DC2626' : '#006E2D'}
-                    stroke="#FFFFFF"
-                    strokeWidth="2.5"
-                  />
-                  <text
-                    x={cx}
-                    y={cy + 4}
-                    textAnchor="middle"
-                    fill="#FFFFFF"
-                    fontSize="12"
-                    fontWeight="700"
-                  >
-                    {idx + 1}
-                  </text>
-                  <text
-                    x={cx}
-                    y={cy + 29}
-                    textAnchor="middle"
-                    className="fill-light-on-surface dark:fill-dark-on-surface"
-                    fontSize="10"
-                    fontWeight="600"
-                  >
-                    {bin.id}
-                  </text>
-                </g>
-              );
-            })}
-          </svg>
-
-          <div className="absolute bottom-3 left-3 bg-light-surface-container/95 dark:bg-dark-surface-container/95 border border-light-outline-variant dark:border-dark-outline-variant rounded-xl px-3 py-2 flex flex-wrap items-center gap-3 text-xs font-semibold">
-            <span className="inline-flex items-center gap-1.5">
-              <span className="w-3 h-3 rounded-full bg-navy-sidebar" aria-hidden="true" />
-              Dépôt Sousse
-            </span>
-            <span className="inline-flex items-center gap-1 text-critical-red">
-              <Flame className="w-3.5 h-3.5" aria-hidden="true" />
-              P1 Incendie
-            </span>
-            <span className="inline-flex items-center gap-1 text-light-primary dark:text-dark-primary">
-              <Navigation className="w-3.5 h-3.5" aria-hidden="true" />
-              P2 ≥ 80 %
-            </span>
           </div>
+
+          <div className="flex flex-col gap-2">
+            {plan ? (
+              <Button icon={Send} loading={busy} disabled={!chosenDriver || !chosenTruck} onClick={send}>
+                {chosenDriver && chosenTruck ? `Envoyer à ${chosenDriver.name}` : 'Choisissez un chauffeur et un camion'}
+              </Button>
+            ) : (
+              <Button icon={Sparkles} loading={busy} disabled={included.length === 0} onClick={calculate}>Calculer l’itinéraire</Button>
+            )}
+          </div>
+        </Card>
+
+        <div className="lg:col-span-3 flex flex-col gap-4">
+          <div className="grid grid-cols-2 xl:grid-cols-4 gap-3">
+            <StatCard label="Distance" value={plan ? formatNumber(plan.distanceKm, 1, 'km') : '—'} icon={Route} tone="info" />
+            <StatCard label="Conduite" value={plan ? formatDuration(plan.durationMin) : '—'} icon={Clock} tone="info" />
+            <StatCard label="Bacs évités" value={plan ? plan.binsAvoided : '—'} icon={Trash2} tone="success" />
+            <StatCard label="Carburant économisé" value={plan ? formatNumber(plan.fuelSavedL, 1, 'L') : '—'} icon={Fuel} tone="success" />
+          </div>
+          <Card className="relative flex-1 overflow-hidden min-h-[420px]">
+            <div className="absolute inset-0">
+              <CityMap label="Itinéraire de la tournée" bins={included} path={plan?.path} order={order} />
+            </div>
+          </Card>
         </div>
-      </section>
-    </main>
+      </div>
+
+      <Card className="overflow-hidden">
+        <h2 className="font-headline font-semibold p-5">Historique des tournées</h2>
+        {routes.length === 0 ? (
+          <EmptyState icon={Route} title="Aucune tournée" text="Les tournées envoyées aux chauffeurs apparaîtront ici." />
+        ) : (
+          <Table columns={[{ label: 'Tournée' }, { label: 'Créée le' }, { label: 'Chauffeur' }, { label: 'Camion' }, { label: 'Avancement' }, { label: 'Distance', right: true }, { label: 'État' }, { label: 'Actions', right: true }]}>
+            {routes.slice(0, 20).map((r) => (
+              <tr key={r.id}>
+                <td className="font-mono text-xs font-semibold">{r.id}</td>
+                <td className="tabular-nums">{formatDateTime(r.date)}</td>
+                <td>{r.driverName}</td>
+                <td className="font-mono text-xs">{r.truckCode}</td>
+                <td className="tabular-nums">{r.stops.filter((s) => s.collected).length} / {r.stops.length} bacs</td>
+                <td className="text-right tabular-nums">{formatNumber(r.distanceKm, 1, 'km')}</td>
+                <td><StatusBadge meta={ROUTE_STATUS[r.status]} /></td>
+                <td className="text-right">
+                  {r.status === 'IN_PROGRESS' && (
+                    <Button size="sm" variant="secondary" icon={Flag} onClick={() => run(actions.finishRoute(r.id), `Tournée ${r.id} clôturée.`)}>Clôturer</Button>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </Table>
+        )}
+      </Card>
+    </>
   );
-};
+}

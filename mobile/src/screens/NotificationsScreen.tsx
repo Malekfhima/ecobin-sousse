@@ -1,62 +1,47 @@
-import { useEffect, useState } from 'react';
-import { StyleSheet, Text, View, FlatList, Switch, ActivityIndicator } from 'react-native';
+import { Pressable, StyleSheet, Text } from 'react-native';
+import { Card, List, Screen } from '../components/ui';
 import { api } from '../lib/api';
+import { useList } from '../lib/hooks';
+import { formatDate } from '../lib/labels';
+import { colors } from '../theme';
+import type { AppNotification } from '../types';
 
 export default function NotificationsScreen() {
-  const [alerts, setAlerts] = useState(true);
-  const [items, setItems] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      try {
-        const res: any = await api.get('/api/v1/notifications');
-        if (!cancelled) setItems(res?.data || []);
-      } catch {}
-      finally { if (!cancelled) setLoading(false); }
-    })();
-    return () => { cancelled = true; };
-  }, []);
-
+  const list = useList<AppNotification>('/notifications');
+  const markRead = async (id: string) => {
+    list.setItems((prev) => prev && prev.map((n) => (n.id === id ? { ...n, read: true } : n)));
+    await api.patch(`/notifications/${id}/read`).catch(list.refresh);
+  };
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Notifications</Text>
-      <View style={styles.pref}>
-        <Text style={styles.prefText}>Alertes de remplissage</Text>
-        <Switch value={alerts} onValueChange={setAlerts} trackColor={{ true: '#16A34A' }} />
-      </View>
-      <Text style={styles.section}>Récents</Text>
-      {loading ? (
-        <ActivityIndicator color="#16A34A" />
-      ) : (
-        <FlatList
-          data={items}
-          keyExtractor={(n) => String(n.id)}
-          renderItem={({ item }) => (
-            <View style={styles.card}>
-              <Text style={styles.name}>{item.title}</Text>
-              <Text style={styles.meta}>{item.body}</Text>
-              <Text style={styles.time}>
-                {item.created_at ? new Date(item.created_at).toLocaleString('fr-FR') : ''}
-              </Text>
-            </View>
-          )}
-          ListEmptyComponent={<Text style={styles.meta}>Aucune notification</Text>}
-        />
-      )}
-    </View>
+    <Screen edges={['bottom']}>
+      <List
+        list={list}
+        style={styles.top}
+        renderItem={({ item }) => (
+          <Pressable
+            disabled={item.read}
+            onPress={() => markRead(item.id)}
+            accessibilityRole={item.read ? undefined : 'button'}
+            accessibilityHint={item.read ? undefined : 'Marque la notification comme lue'}
+          >
+            <Card style={!item.read && styles.unread}>
+              <Text style={[styles.title, !item.read && styles.bold]}>{item.title}</Text>
+              {item.body && <Text style={styles.body}>{item.body}</Text>}
+              <Text style={styles.time}>{formatDate(item.created_at)}{!item.read && ' · non lue'}</Text>
+            </Card>
+          </Pressable>
+        )}
+        empty={{ icon: 'notifications-outline', title: 'Aucune notification', text: 'Vous serez prévenu ici quand un signalement avance.' }}
+      />
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F8FAFC', padding: 16 },
-  title: { fontSize: 20, fontWeight: '700', color: '#0F172A', marginBottom: 12 },
-  pref: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: '#fff', padding: 14, borderRadius: 12, marginBottom: 16, borderWidth: 1, borderColor: '#E2E8F0' },
-  prefText: { color: '#0F172A', fontWeight: '600' },
-  section: { fontSize: 14, fontWeight: '600', color: '#475569', marginBottom: 8 },
-  card: { backgroundColor: '#fff', padding: 14, borderRadius: 12, marginBottom: 8, borderWidth: 1, borderColor: '#E2E8F0' },
-  name: { fontWeight: '600', color: '#0F172A' },
-  meta: { fontSize: 13, color: '#475569', marginTop: 2 },
-  time: { fontSize: 11, color: '#94A3B8', marginTop: 4 },
+  top: { paddingTop: 16 },
+  unread: { borderColor: colors.primary, backgroundColor: '#F0FDF4' },
+  title: { fontSize: 15, fontWeight: '500', color: colors.text },
+  bold: { fontWeight: '700' },
+  body: { fontSize: 14, color: colors.textMuted, marginTop: 4, lineHeight: 20 },
+  time: { fontSize: 12, color: colors.textMuted, marginTop: 6 },
 });

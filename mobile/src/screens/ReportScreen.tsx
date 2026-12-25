@@ -1,115 +1,200 @@
-import { useState } from 'react';
-import { StyleSheet, Text, View, TouchableOpacity, TextInput, Alert, ActivityIndicator } from 'react-native';
-import { api } from '../lib/api';
+import { useEffect, useState } from 'react';
+import { Image, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
+import { File } from 'expo-file-system';
+import * as ImagePicker from 'expo-image-picker';
+import { Button, Card, ErrorBox, Field, Screen, Title } from '../components/ui';
+import { api, errorMessage } from '../lib/api';
+import { getPosition, type Position } from '../lib/hooks';
+import { REPORT_TYPES } from '../lib/labels';
+import { colors, radius } from '../theme';
+import type { Report, ReportType, TabParams } from '../types';
 
-const TYPES = ['Bac débordant', 'Couvercle endommagé', 'Odeur persistante', 'Autre'];
-const TYPE_MAP: Record<string, string> = {
-  'Bac débordant': 'OVERFLOW',
-  'Couvercle endommagé': 'DAMAGED',
-  'Odeur persistante': 'SMELL',
-  'Autre': 'OTHER',
-};
+const PICKER: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], quality: 0.6 };
+const STEPS = 3;
 
-export default function ReportScreen() {
-  const [step, setStep] = useState(1);
-  const [type, setType] = useState<string | null>(null);
-  const [comment, setComment] = useState('');
-  const [done, setDone] = useState(false);
-  const [sending, setSending] = useState(false);
-
-  if (done) {
-    return (
-      <View style={styles.container}>
-        <Text style={styles.title}>Signalement enregistré</Text>
-        <Text style={styles.body}>Merci. L'équipe municipale traitera votre signalement.</Text>
-        <TouchableOpacity style={styles.button} onPress={() => { setDone(false); setStep(1); setType(null); setComment(''); }}>
-          <Text style={styles.buttonText}>Nouveau signalement</Text>
-        </TouchableOpacity>
-      </View>
-    );
+function buildForm(data: { type: ReportType; description: string; binId?: string; position: Position | null; photo: ImagePicker.ImagePickerAsset | null }) {
+  const form = new FormData();
+  form.append('type', data.type);
+  if (data.description.trim()) form.append('description', data.description.trim());
+  if (data.binId) form.append('bin_id', data.binId);
+  if (data.position) {
+    form.append('lat', String(data.position.lat));
+    form.append('lng', String(data.position.lng));
   }
+  if (data.photo) {
+    // Le fetch d'Expo refuse l'ancien format { uri, name, type } : il lui faut un vrai fichier.
+    const file = Platform.OS === 'web' ? data.photo.file! : (new File(data.photo.uri) as unknown as Blob);
+    form.append('photo', file);
+  }
+  return form;
+}
 
-  const submit = async () => {
-    setSending(true);
+export default function ReportScreen({ route, navigation }: BottomTabScreenProps<TabParams, 'Signaler'>) {
+  const binId = route.params?.binId;
+  const [step, setStep] = useState(1);
+  const [type, setType] = useState<ReportType | null>(null);
+  const [photo, setPhoto] = useState<ImagePicker.ImagePickerAsset | null>(null);
+  const [description, setDescription] = useState('');
+  const [position, setPosition] = useState<Position | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [sent, setSent] = useState<Report | null>(null);
+
+  const reset = () => {
+    setStep(1);
+    setType(null);
+    setPhoto(null);
+    setDescription('');
+    setPosition(null);
+    setError(null);
+    setSent(null);
+  };
+  // Un autre bac choisi depuis la liste demarre un nouveau signalement.
+  useEffect(() => {
+    if (binId) reset();
+  }, [binId]);
+
+  const attempt = async (action: () => Promise<void>) => {
+    setError(null);
+    setBusy(true);
     try {
-      await api.post('/api/v1/reports', {
-        type: TYPE_MAP[type || 'Autre'],
-        description: comment,
-      });
-      setDone(true);
+      await action();
     } catch (e) {
-      Alert.alert('Erreur', 'Envoi impossible. Vérifiez la connexion.');
+      setError(errorMessage(e));
     } finally {
-      setSending(false);
+      setBusy(false);
     }
   };
 
+  const pick = (source: 'camera' | 'library') =>
+    attempt(async () => {
+      if (source === 'camera' && !(await ImagePicker.requestCameraPermissionsAsync()).granted) {
+        throw new Error('Appareil photo refusé. Autorisez-le dans les réglages du téléphone.');
+      }
+      const result = await (source === 'camera' ? ImagePicker.launchCameraAsync(PICKER) : ImagePicker.launchImageLibraryAsync(PICKER));
+      if (!result.canceled) setPhoto(result.assets[0]);
+    });
+
+  const submit = () =>
+    attempt(async () => {
+      const { data } = await api.post<{ data: Report }>('/reports', buildForm({ type: type!, description, binId, position, photo }));
+      setSent(data);
+      navigation.setParams({ binId: undefined });
+    });
+
+  if (sent) {
+    return (
+      <Screen>
+        <View style={styles.done}>
+          <View style={styles.doneIcon}><Ionicons name="checkmark" size={44} color={colors.primary} /></View>
+          <Text accessibilityRole="header" style={styles.doneTitle}>Signalement envoyé</Text>
+          <Text style={styles.text}>Merci ! Votre numéro de suivi est {sent.tracking_number}.</Text>
+        </View>
+        <View style={styles.footerColumn}>
+          <Button label="Suivre mes signalements" onPress={() => { reset(); navigation.navigate('Suivi'); }} />
+          <Button label="Nouveau signalement" variant="link" onPress={reset} />
+        </View>
+      </Screen>
+    );
+  }
+
+  const next = () => {
+    setError(null);
+    if (step < STEPS) setStep(step + 1);
+    else void submit();
+  };
+
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Signaler un problème</Text>
-      <Text style={styles.step}>Étape {step} / 3</Text>
-      {step === 1 && (
-        <>
-          <Text style={styles.label}>Quel problème constatez-vous ?</Text>
-          {TYPES.map((t) => (
-            <TouchableOpacity key={t} style={[styles.option, type === t && styles.optionActive]} onPress={() => setType(t)}>
-              <Text style={[styles.optionText, type === t && styles.optionTextActive]}>{t}</Text>
-            </TouchableOpacity>
-          ))}
-        </>
-      )}
-      {step === 2 && (
-        <>
-          <Text style={styles.label}>Ajouter une photo</Text>
-          <TouchableOpacity style={styles.photoBox}>
-            <Text style={styles.photoText}>📷 Prendre / choisir une photo</Text>
-          </TouchableOpacity>
-        </>
-      )}
-      {step === 3 && (
-        <>
-          <Text style={styles.label}>Localisation & commentaire</Text>
-          <TextInput style={styles.input} value={comment} onChangeText={setComment} placeholder="Décrivez le problème..." multiline />
-        </>
-      )}
-      <View style={styles.nav}>
-        {step > 1 && (
-          <TouchableOpacity style={styles.secondary} onPress={() => setStep(step - 1)}>
-            <Text style={styles.secondaryText}>Retour</Text>
-          </TouchableOpacity>
-        )}
-        <TouchableOpacity
-          style={styles.button}
-          onPress={() => {
-            if (step === 1 && !type) { Alert.alert('Choisir', 'Sélectionnez un type.'); return; }
-            if (step < 3) setStep(step + 1);
-            else submit();
-          }}
-          disabled={sending}
-        >
-          {sending ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>{step < 3 ? 'Suivant' : 'Envoyer'}</Text>}
-        </TouchableOpacity>
+    <Screen>
+      <Title subtitle={`Étape ${step} sur ${STEPS}`}>Signaler un problème</Title>
+      <View style={styles.progress}>
+        {Array.from({ length: STEPS }, (_, i) => <View key={i} style={[styles.bar, i < step && styles.barActive]} />)}
       </View>
-    </View>
+      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        <ErrorBox message={error} />
+        {binId && (
+          <Card style={styles.bin}>
+            <Text style={styles.binText}>Bac concerné : {binId}</Text>
+            <Pressable accessibilityRole="button" accessibilityLabel="Ne pas lier de bac" hitSlop={12} onPress={() => navigation.setParams({ binId: undefined })}>
+              <Ionicons name="close" size={20} color={colors.textMuted} />
+            </Pressable>
+          </Card>
+        )}
+
+        {step === 1 && (
+          <View accessibilityRole="radiogroup" style={styles.group}>
+            <Text style={styles.label}>Quel problème constatez-vous ?</Text>
+            {(Object.keys(REPORT_TYPES) as ReportType[]).map((t) => (
+              <Pressable
+                key={t}
+                accessibilityRole="radio"
+                accessibilityState={{ checked: type === t }}
+                onPress={() => setType(t)}
+                style={[styles.option, type === t && styles.optionActive]}
+              >
+                <Ionicons name={type === t ? 'radio-button-on' : 'radio-button-off'} size={22} color={type === t ? colors.primary : colors.placeholder} />
+                <Text style={styles.optionText}>{REPORT_TYPES[t]}</Text>
+              </Pressable>
+            ))}
+          </View>
+        )}
+
+        {step === 2 && (
+          <View style={styles.group}>
+            <Text style={styles.label}>Ajoutez une photo (facultatif)</Text>
+            {photo && <Image source={{ uri: photo.uri }} accessibilityLabel="Photo choisie" style={styles.photo} />}
+            <Button icon="camera-outline" variant="secondary" label={photo ? 'Reprendre une photo' : 'Prendre une photo'} disabled={busy} onPress={() => pick('camera')} />
+            <Button icon="image-outline" variant="secondary" label="Choisir dans la galerie" disabled={busy} onPress={() => pick('library')} />
+            {photo && <Button variant="link" label="Retirer la photo" onPress={() => setPhoto(null)} />}
+          </View>
+        )}
+
+        {step === 3 && (
+          <View style={styles.group}>
+            <Field label="Description (facultatif)" placeholder="Décrivez le problème" multiline maxLength={2000} style={styles.textarea} value={description} onChangeText={setDescription} />
+            <Text style={styles.label}>Position</Text>
+            {position ? (
+              <Card style={styles.bin}>
+                <Ionicons name="location" size={20} color={colors.primary} />
+                <Text style={styles.binText}>Votre position est jointe</Text>
+                <Pressable accessibilityRole="button" accessibilityLabel="Retirer ma position" hitSlop={12} onPress={() => setPosition(null)}>
+                  <Ionicons name="close" size={20} color={colors.textMuted} />
+                </Pressable>
+              </Card>
+            ) : (
+              <Button icon="location-outline" variant="secondary" label="Joindre ma position" disabled={busy} onPress={() => attempt(async () => setPosition(await getPosition()))} />
+            )}
+          </View>
+        )}
+      </ScrollView>
+      <View style={styles.footer}>
+        {step > 1 && <Button label="Retour" variant="secondary" disabled={busy} onPress={() => { setError(null); setStep(step - 1); }} />}
+        <Button grow label={step < STEPS ? 'Suivant' : 'Envoyer'} loading={busy && step === STEPS} disabled={!type || busy} onPress={next} />
+      </View>
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F8FAFC', padding: 16 },
-  title: { fontSize: 20, fontWeight: '700', color: '#0F172A', marginBottom: 4 },
-  step: { fontSize: 13, color: '#475569', marginBottom: 16 },
-  label: { fontSize: 15, fontWeight: '600', color: '#0F172A', marginBottom: 10 },
-  option: { backgroundColor: '#fff', padding: 14, borderRadius: 10, marginBottom: 8, borderWidth: 1, borderColor: '#E2E8F0' },
-  optionActive: { borderColor: '#16A34A', backgroundColor: '#E7F6EA' },
-  optionText: { color: '#0F172A' },
-  optionTextActive: { color: '#16A34A', fontWeight: '600' },
-  photoBox: { height: 140, backgroundColor: '#E2E8F0', borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  photoText: { color: '#475569' },
-  input: { backgroundColor: '#fff', borderWidth: 1, borderColor: '#CBD5E1', borderRadius: 10, padding: 14, minHeight: 100, textAlignVertical: 'top' },
-  nav: { flexDirection: 'row', gap: 8, marginTop: 20 },
-  button: { flex: 1, backgroundColor: '#16A34A', padding: 14, borderRadius: 10, alignItems: 'center' },
-  buttonText: { color: '#fff', fontWeight: '600' },
-  secondary: { paddingHorizontal: 16, padding: 14, borderRadius: 10, backgroundColor: '#E2E8F0' },
-  secondaryText: { color: '#0F172A', fontWeight: '600' },
-  body: { fontSize: 15, color: '#475569', textAlign: 'center', marginVertical: 16 },
+  progress: { flexDirection: 'row', gap: 6, marginBottom: 16 },
+  bar: { flex: 1, height: 5, borderRadius: 3, backgroundColor: colors.border },
+  barActive: { backgroundColor: colors.primary },
+  content: { gap: 14, paddingBottom: 16 },
+  group: { gap: 10 },
+  label: { fontSize: 15, fontWeight: '600', color: colors.text },
+  text: { fontSize: 15, lineHeight: 22, color: colors.textMuted, textAlign: 'center' },
+  option: { minHeight: 54, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
+  optionActive: { borderColor: colors.primary, backgroundColor: colors.primarySoft },
+  optionText: { fontSize: 15, fontWeight: '500', color: colors.text },
+  photo: { width: '100%', height: 220, borderRadius: radius.md, backgroundColor: colors.muted },
+  textarea: { minHeight: 120, textAlignVertical: 'top' },
+  bin: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  binText: { flex: 1, fontSize: 14, fontWeight: '600', color: colors.text },
+  footer: { flexDirection: 'row', gap: 10, paddingVertical: 12 },
+  footerColumn: { gap: 4, paddingVertical: 12 },
+  done: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, paddingHorizontal: 16 },
+  doneIcon: { width: 88, height: 88, borderRadius: 44, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
+  doneTitle: { fontSize: 22, fontWeight: '700', color: colors.text },
 });

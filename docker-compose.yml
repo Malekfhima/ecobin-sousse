@@ -1,30 +1,40 @@
-version: "3.9"
-
 services:
   mongo:
     image: mongo:7
-    command: ["mongod", "--replSet", "rs0", "--bind_ip_all"]
+    # Un replica set avec authentification exige un keyFile : il est genere au premier demarrage.
+    entrypoint:
+      - bash
+      - -c
+      - |
+        if [ ! -s /data/configdb/keyfile ]; then
+          head -c 750 /dev/urandom | base64 -w0 > /data/configdb/keyfile
+          chmod 400 /data/configdb/keyfile
+          chown mongodb:mongodb /data/configdb/keyfile
+        fi
+        exec docker-entrypoint.sh mongod --replSet rs0 --bind_ip_all --keyFile /data/configdb/keyfile
     environment:
       MONGO_INITDB_ROOT_USERNAME: admin
       MONGO_INITDB_ROOT_PASSWORD: adminpass
     ports:
-      - "27017:27017"
+      - "127.0.0.1:27017:27017"
     volumes:
       - mongodata:/data/db
+      - mongoconfig:/data/configdb
     healthcheck:
-      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      # Initialise le replica set si besoin ; "healthy" seulement quand le noeud est primaire.
+      test:
+        - CMD
+        - mongosh
+        - mongodb://admin:adminpass@localhost:27017/admin?directConnection=true
+        - --quiet
+        - --eval
+        - >-
+          try { rs.status() } catch (e) { rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: 'mongo:27017' }] }) };
+          if (!db.hello().isWritablePrimary) quit(1)
       interval: 5s
-      timeout: 5s
+      timeout: 10s
       retries: 20
     restart: unless-stopped
-
-  mongo-init:
-    image: mongo:7
-    depends_on:
-      mongo:
-        condition: service_healthy
-    entrypoint: ["mongosh", "mongodb://admin:adminpass@mongo:27017/admin?authSource=admin", "--eval", "try { rs.status() } catch (e) { rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: 'mongo:27017' }] }) }"]
-    restart: "no"
 
   mosquitto:
     image: eclipse-mosquitto:2
@@ -32,7 +42,7 @@ services:
       - "1883:1883"
       - "9001:9001"
     volumes:
-      - ./mosquitto/config/mosquitto.conf:/mosquitto/config/mosquitto.conf
+      - ./mosquitto/config/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
       - mosqdata:/mosquitto/data
     restart: unless-stopped
 
@@ -42,6 +52,13 @@ services:
       - "4000:4000"
     env_file:
       - ./backend/.env
+    environment:
+      # Dans le reseau Docker, "localhost" designe le conteneur lui-meme.
+      MONGODB_URI: mongodb://admin:adminpass@mongo:27017/smartwaste?replicaSet=rs0&authSource=admin
+      MQTT_URL: mqtt://mosquitto:1883
+      AI_SERVICE_URL: http://ai:8100
+    volumes:
+      - uploads:/app/uploads
     depends_on:
       mongo:
         condition: service_healthy
@@ -49,6 +66,24 @@ services:
         condition: service_started
     restart: unless-stopped
 
+  # Predictions et anomalies. Joignable seulement par le backend : aucun port publie.
+  ai:
+    build: ./ai-service
+    environment:
+      MONGODB_URI: mongodb://admin:adminpass@mongo:27017/smartwaste?replicaSet=rs0&authSource=admin
+      MONGODB_DB: smartwaste
+      # true uniquement pour une demonstration : autorise les modeles entraines sur des donnees simulees.
+      AI_ALLOW_SYNTHETIC: "false"
+    volumes:
+      - aimodels:/models
+    depends_on:
+      mongo:
+        condition: service_healthy
+    restart: unless-stopped
+
 volumes:
   mongodata:
+  mongoconfig:
   mosqdata:
+  uploads:
+  aimodels:

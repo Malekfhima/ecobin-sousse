@@ -1,63 +1,45 @@
-import { ObjectId } from 'mongodb';
-import { getDb } from '../../db/mongo.js';
+import { getDb, toObjectId } from '../../db/mongo.js';
+
+const trucks = () => getDb().collection('trucks');
+
+/** Un camion se retrouve par identifiant Mongo ou par code (ex : BEN-01). */
+function filterFor(id: string) {
+  const _id = toObjectId(id);
+  return _id ? { _id } : { code: id };
+}
 
 function toApi(doc: any) {
   if (!doc) return null;
   return {
-    id: doc._id?.toString(),
-    code: doc.code,
-    plate: doc.plate ?? null,
-    capacity_m3: doc.capacity_m3 ?? null,
-    fuel_pct: doc.fuel_pct ?? null,
-    status: doc.status ?? null,
-    driver_id: doc.driver_id ? doc.driver_id.toString() : null,
-    driver_name: doc.driver_name ?? null,
+    id: doc._id.toString() as string,
+    code: doc.code as string,
+    plate: (doc.plate ?? null) as string | null,
+    capacity_m3: (doc.capacity_m3 ?? null) as number | null,
+    fuel_pct: (doc.fuel_pct ?? null) as number | null,
+    status: (doc.status ?? 'Disponible') as string,
   };
 }
 
 export const trucksRepo = {
   toApi,
   async list() {
-    const docs = await getDb().collection('trucks').find({}).sort({ code: 1 }).toArray();
-    return docs.map(toApi);
+    const docs = await trucks().find({}).sort({ code: 1 }).toArray();
+    return docs.map((d) => toApi(d)!);
   },
   async getById(id: string) {
-    // allow lookup by _id or code
-    let doc = null;
-    if (ObjectId.isValid(id)) doc = await getDb().collection('trucks').findOne({ _id: new ObjectId(id) });
-    if (!doc) doc = await getDb().collection('trucks').findOne({ code: id });
-    return toApi(doc);
+    return toApi(await trucks().findOne(filterFor(id)));
   },
-  async create(data: any) {
-    const res = await getDb().collection('trucks').insertOne({
-      code: data.code ?? data.plate,
-      plate: data.plate,
-      capacity_m3: data.capacity_m3 ?? data.capacityM3 ?? null,
-      fuel_pct: data.fuel_pct ?? 100,
-      status: data.status ?? 'Disponible',
-      driver_id: data.driver_id ?? null,
-      driver_name: data.driver_name ?? null,
-    });
-    return toApi({ _id: res.insertedId, ...data });
+  async create(data: { code: string; plate: string; capacity_m3: number; fuel_pct: number; status: string }) {
+    const { code, plate, capacity_m3, fuel_pct, status } = data;
+    const doc = { code, plate, capacity_m3, fuel_pct, status };
+    const res = await trucks().insertOne(doc);
+    return toApi({ _id: res.insertedId, ...doc })!;
   },
-  async update(id: string, data: any) {
-    const filter = ObjectId.isValid(id) ? { _id: new ObjectId(id) } : { code: id };
-    const set: any = {};
-    if (data.plate !== undefined) set.plate = data.plate;
-    if (data.code !== undefined) set.code = data.code;
-    if (data.capacity_m3 !== undefined) set.capacity_m3 = data.capacity_m3;
-    if (data.capacityM3 !== undefined) set.capacity_m3 = data.capacityM3;
-    if (data.fuel_pct !== undefined) set.fuel_pct = data.fuel_pct;
-    if (data.status !== undefined) set.status = data.status;
-    if (data.driver_id !== undefined) set.driver_id = data.driver_id;
-    if (data.driver_name !== undefined) set.driver_name = data.driver_name;
-    if (Object.keys(set).length) {
-      await getDb().collection('trucks').updateOne(filter, { $set: set });
-    }
+  async update(id: string, data: Record<string, unknown>) {
+    if (Object.keys(data).length) await trucks().updateOne(filterFor(id), { $set: data });
     return this.getById(id);
   },
   async remove(id: string) {
-    const filter = ObjectId.isValid(id) ? { _id: new ObjectId(id) } : { code: id };
-    await getDb().collection('trucks').deleteOne(filter);
+    await trucks().deleteOne(filterFor(id));
   },
 };

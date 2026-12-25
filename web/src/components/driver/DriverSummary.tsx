@@ -1,107 +1,48 @@
-import React from 'react';
-import { CheckCircle2, Home } from 'lucide-react';
-import { CollectionRoute, DriverRoute } from '../../types';
+import { CheckCircle2, Flag, Home, ListChecks } from 'lucide-react';
+import { formatDuration, formatNumber } from '../../lib/format';
+import type { CollectionRoute, DriverScreen } from '../../types';
+import { Button, StatCard } from '../ui';
+import { ROUTE_STATUS, StatusBadge } from '../ui/status';
+import { DriverHeader } from './shared';
 
 interface DriverSummaryProps {
   route: CollectionRoute;
-  totalBinsCount: number;
-  onNavigate: (r: DriverRoute) => void;
+  onFinish: () => void;
+  onNavigate: (screen: DriverScreen) => void;
 }
 
-export const DriverSummary: React.FC<DriverSummaryProps> = ({
-  route,
-  totalBinsCount,
-  onNavigate,
-}) => {
-  const collectedCount = route.stops.filter((s) => s.collected).length;
-  const totalStops = route.stops.length;
-  const avoided = Math.max(0, totalBinsCount - totalStops);
-  const completed = collectedCount === totalStops && totalStops > 0;
-
+export function DriverSummary({ route, onFinish, onNavigate }: DriverSummaryProps) {
+  const collected = route.stops.filter((s) => s.collected).length;
+  const finished = route.status === 'FINISHED';
+  const Icon = finished ? CheckCircle2 : ListChecks;
   return (
-    <div className="flex flex-col flex-1 bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface">
-      <header className="bg-navy-sidebar text-on-navy-sidebar px-4 py-3 flex items-center justify-between gap-2">
-        <div className="min-w-0">
-          <p className="text-xs font-medium text-dark-on-surface-variant truncate">
-            Tournée {route.id} • Camion {route.truckId}
-          </p>
-          <h1 className="font-headline text-lg font-semibold text-on-navy-sidebar">
-            Fin de tournée
-          </h1>
+    <>
+      <DriverHeader route={route} title="Bilan de la tournée">
+        <StatusBadge meta={ROUTE_STATUS[route.status]} />
+      </DriverHeader>
+      <main className="flex-1 p-5 flex flex-col justify-center gap-6">
+        <div className="flex flex-col items-center text-center gap-3">
+          <span className={`w-20 h-20 rounded-full flex items-center justify-center ${finished ? 'bg-eco-green-container text-on-eco-green-container' : 'bg-smart-accent-container text-on-smart-accent-container'}`}>
+            <Icon className="w-10 h-10" aria-hidden />
+          </span>
+          <h2 className="font-headline text-xl font-bold">{finished ? 'Tournée terminée, merci !' : 'Tournée non terminée'}</h2>
+          <p className="text-sm text-on-surface-variant">{collected} bac(s) collecté(s) sur {route.stops.length}.</p>
         </div>
-        <span
-          className={`px-2.5 py-0.5 rounded-full text-xs font-semibold shrink-0 ${
-            completed
-              ? 'bg-eco-green-container text-on-eco-green-container'
-              : 'bg-warning-container text-on-warning-container'
-          }`}
-        >
-          {completed ? 'Terminée' : 'En cours'}
-        </span>
-      </header>
-
-      <main className="flex-1 p-5 flex flex-col items-center justify-center gap-6 pb-24">
-        <div className="w-20 h-20 rounded-full bg-eco-green-container text-on-eco-green-container flex items-center justify-center">
-          <CheckCircle2 className="w-10 h-10" aria-hidden="true" />
+        <div className="grid grid-cols-2 gap-3">
+          <StatCard label="Bacs collectés" value={`${collected} / ${route.stops.length}`} />
+          <StatCard label="Passages évités" value={route.binsAvoided} />
+          <StatCard label="Distance prévue" value={formatNumber(route.distanceKm, 1, 'km')} />
+          <StatCard label="Conduite prévue" value={formatDuration(route.durationMin)} />
         </div>
-
-        <div className="text-center flex flex-col gap-1">
-          <h2 className="font-headline text-xl font-bold">
-            {completed
-              ? 'Tournée terminée avec succès'
-              : 'Bilan intermédiaire de la tournée'}
-          </h2>
-          <p className="text-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-            {completed
-              ? 'Tous les bacs prioritaires de Sousse ont été collectés et synchronisés.'
-              : `${collectedCount} bac(s) collecté(s) sur ${totalStops} dans l’itinéraire assigné.`}
-          </p>
+        <div className="flex flex-col gap-2">
+          {route.status === 'IN_PROGRESS' && (
+            <Button variant="secondary" size="lg" icon={Flag} onClick={onFinish}>Terminer sans collecter le reste</Button>
+          )}
+          <Button size="lg" icon={finished ? Home : ListChecks} onClick={() => onNavigate(finished ? 'home' : 'list')}>
+            {finished ? 'Retour à l’accueil' : 'Revenir à la liste'}
+          </Button>
         </div>
-
-        <div className="w-full grid grid-cols-2 gap-3">
-          <article className="bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant rounded-2xl p-4 text-center">
-            <p className="text-xs font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant mb-1">
-              Bacs collectés
-            </p>
-            <p className="font-headline text-2xl font-bold text-light-primary dark:text-dark-primary tabular-nums">
-              {collectedCount} / {totalStops}
-            </p>
-          </article>
-          <article className="bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant rounded-2xl p-4 text-center">
-            <p className="text-xs font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant mb-1">
-              Distance parcourue
-            </p>
-            <p className="font-headline text-2xl font-bold tabular-nums">
-              {route.distanceKm.toFixed(1).replace('.', ',')} km
-            </p>
-          </article>
-          <article className="bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant rounded-2xl p-4 text-center">
-            <p className="text-xs font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant mb-1">
-              Durée totale
-            </p>
-            <p className="font-headline text-2xl font-bold tabular-nums">
-              {route.durationMin} min
-            </p>
-          </article>
-          <article className="bg-eco-green-container border border-eco-green rounded-2xl p-4 text-center">
-            <p className="text-xs font-medium text-on-eco-green-container mb-1">
-              Bacs vides évités
-            </p>
-            <p className="font-headline text-2xl font-bold text-on-eco-green-container tabular-nums">
-              {avoided}
-            </p>
-          </article>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => onNavigate('home')}
-          className="w-full inline-flex items-center justify-center gap-2 min-h-[56px] px-6 rounded-2xl bg-light-primary text-light-on-primary text-sm font-semibold hover:opacity-95"
-        >
-          <Home className="w-5 h-5" aria-hidden="true" />
-          <span>Retour à l’accueil</span>
-        </button>
       </main>
-    </div>
+    </>
   );
-};
+}

@@ -10,6 +10,8 @@ export const telemetrySchema = z.object({
   battery_v: z.number().nonnegative(),
   gps: z.object({ lat: z.number(), lng: z.number() }),
   status: z.string().optional(),
+  /** Facultatif : envoye par le simulateur, pour que l'IA distingue ces mesures des vraies. */
+  simulated: z.boolean().optional(),
 });
 
 export const fireAlertSchema = z.object({

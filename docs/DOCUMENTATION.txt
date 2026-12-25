@@ -4,17 +4,18 @@ SMARTWASTE IOT SOUSSE / ECOBIN — DOCUMENTATION DETAILLEE
 
 1. VUE D'ENSEMBLE
 --------------------------------------------------------------------------------
-Projet municipal de gestion intelligente des dechets a Sousse. Supervision de 25
+Projet municipal de gestion intelligente des dechets a Sousse. Supervision de
 bacs IoT, alertes incendie, optimisation de tournees et interface chauffeur
 mobile. Monorepo avec 3 applications : web (admin + chauffeur), mobile
 (habitants) et backend (API + MQTT + temps reel).
 
 Stack globale :
-- Web : Vite + React 19 + TypeScript + Tailwind CSS + Mapbox GL (cartes 3D)
+- Web : Vite + React 19 + TypeScript + Tailwind CSS + Leaflet
+  (carte 2D) + Mapbox GL (vue 3D facultative)
 - Mobile : Expo SDK 58 + React Native 0.88 + React Navigation
-- Backend : Node 20+ + TypeScript strict + Express + PostgreSQL/PostGIS + MQTT +
+- Backend : Node 22+ + TypeScript strict + Express + MongoDB + MQTT +
   Socket.IO + Zod + JWT/bcrypt
-- Infra : Docker Compose (PostGIS, Mosquitto, backend), Mosquitto local (snap)
+- Infra : Docker Compose (MongoDB, Mosquitto, backend), Mosquitto local (snap)
 
 2. STRUCTURE DU MONOREPO
 --------------------------------------------------------------------------------
@@ -29,10 +30,10 @@ ecobin-sousse/
 │   └── ...
 ├── backend/    API REST + MQTT + Socket.IO
 │   ├── src/
-│   ├── migrations/
 │   ├── scripts/
 │   ├── tests/
 │   └── ...
+├── ai-service/ Predictions et anomalies (Python, FastAPI)
 ├── firmware/   (vide, prevu pour le firmware des bacs IoT)
 ├── docs/       Documentation
 ├── docker-compose.yml
@@ -42,53 +43,47 @@ ecobin-sousse/
 
 3. APPLICATION WEB (web/)
 --------------------------------------------------------------------------------
-Point d'entree : src/main.tsx -> src/App.tsx
-Mode : login | admin | driver
+Point d'entree : src/main.tsx -> src/App.tsx (choisit l'ecran selon le role).
 
-Ecrans admin (src/components/admin/) :
-- AdminShell : coquille + navigation laterale
-- AdminMapDashboard : carte des bacs + bacs en feu
-- AdminAlertsCenter : centre d'alertes (feu, plein, batterie faible)
-- AdminRouteOptimizer : optimisation de tournee (TSP)
-- AdminBinsManager : CRUD des bacs
-- AdminFleetManager : chauffeurs + camions
-- AdminCitizenReports : signalements citoyens
-- AdminKpisView : indicateurs
+src/
+- hooks/useSession.ts    session (jeton, connexion, deconnexion)
+- hooks/useAppData.ts    donnees de l'API, temps reel et toutes les actions
+- hooks/useTheme.ts      mode clair / sombre
+- lib/api.ts             client HTTP ; lib/mappers.ts : JSON de l'API -> types.ts
+- lib/format.ts          dates, distances, recherche
+- components/ui/         composants partages (Button, Card, Table, FormModal...)
+- lib/geo.ts             zones de collecte et position des camions
+- components/map/        CityMap (2D), Map3D (ville, Mapbox) et Bin3D (bac, three.js),
+                         les deux vues 3D sont chargees a la demande
+- components/admin/      AdminApp (donnees + navigation) et un fichier par ecran
+- components/driver/     DriverApp et un fichier par ecran
+- index.css              couleurs du theme ; le mode sombre les redefinit
 
-Ecrans chauffeur (src/components/driver/) :
-- DriverApp, DriverHome, DriverNavigation, DriverOrderedList, DriverSummary,
-  DriverFireAlert
+Les composants utilisent les couleurs semantiques (bg-surface, text-on-surface...),
+jamais de variante dark:.
 
-Autres :
-- LoginView, Map3D (cartes 3D Mapbox), data/seedData.ts (donnees locales),
-  hooks/useEcoSousseStore.ts (etat global), types.ts
-
-Cartes 3D : composant Map3D.tsx avec Mapbox GL. Token dans web/.env
-(VITE_MAPBOX_TOKEN). Bascule Vue 3D.
-
-Commandes :
-  cd web && npm install && npm run dev   (port 3000)
-  cd web && npm run build
-  cd web && npm run lint
+Commandes (dans web/) : npm run dev (port 3000), npm run build, npm run lint
+Configuration : web/.env (VITE_API_URL, VITE_MAPBOX_TOKEN facultatif)
 
 4. APPLICATION MOBILE (mobile/)
 --------------------------------------------------------------------------------
 Point d'entree : index.ts -> App.tsx -> src/navigation/AppNavigator.tsx
 
-Navigation :
-- Stack : Onboarding, Login, Main (tabs), Notifications, Jours
-- Tabs : Accueil, Bacs, Signaler, Mes signalements, Profil
+Navigation : Onboarding puis Login hors connexion ; une fois connecte, onglets
+Accueil, Bacs, Signaler, Suivi, Profil, et ecrans Notifications et Jours.
 
-Ecrans (src/screens/) :
-- OnboardingScreen, LoginScreen, HomeMapScreen, BinsListScreen, ReportScreen,
-  MyReportsScreen, NotificationsScreen, CollectionDaysScreen, ProfileScreen
+src/
+- lib/session.tsx        session, gardee dans le stockage securise du telephone
+- lib/api.ts             client HTTP et choix de l'adresse du serveur
+- lib/hooks.ts           useList (listes de l'API), position GPS
+- lib/labels.ts          libelles et couleurs des statuts
+- components/ui.tsx      composants partages ; theme.ts : couleurs
+- components/BinsMap     carte (WebView sur telephone, iframe sur le web) :
+                         Mapbox si un jeton est defini, sinon OpenStreetMap
+- screens/               un fichier par ecran
 
-Composants : Map3DWebView (carte 3D via WebView Mapbox).
-
-Commandes :
-  cd mobile && npm install && npx expo start
-  cd mobile && npx expo start --android / --ios / --web
-
+Commandes (dans mobile/) : npx expo start, npm run android, npm run ios,
+  npm run web, npm run lint
 Configuration : mobile/.env (EXPO_PUBLIC_API_URL, EXPO_PUBLIC_MAPBOX_TOKEN)
 
 5. BACKEND (backend/)
@@ -107,6 +102,8 @@ Auth :
   POST   /auth/login
   POST   /auth/register
   GET    /auth/me                    (auth)
+  POST   /auth/change-password       (auth)
+  PUT    /auth/users/:id/password    (admin)
 
 Bins :
   GET    /bins                       (optionnel auth, filtres query)
@@ -118,21 +115,23 @@ Bins :
   DELETE /bins/:id                   (admin)
 
 Alerts :
-  GET    /alerts                     (auth)
+  GET    /alerts                     (admin, chauffeur)
   PATCH  /alerts/:id                 (admin)
   POST   /alerts/:id/assign          (admin)
+  POST   /alerts/:id/acknowledge     (chauffeur)
 
 Routes :
-  POST   /routes/optimize            (admin)
-  GET    /routes/today               (auth)
-  GET    /routes                     (auth)
-  GET    /routes/:id                 (auth)
-  PATCH  /routes/:id/start           (auth)
-  PATCH  /routes/:id/finish          (auth)
-  PATCH  /routes/:id/stops/:binId/collect (auth)
+  POST   /routes/optimize            (admin ; preview: true = calcul sans envoi)
+  GET    /routes/today               (chauffeur)
+  GET    /routes                     (admin, chauffeur)
+  GET    /routes/:id                 (admin, chauffeur)
+  PATCH  /routes/:id/start           (admin ou chauffeur de la tournee)
+  PATCH  /routes/:id/finish          (admin ou chauffeur de la tournee)
+  PATCH  /routes/:id/stops/:binId/collect (admin ou chauffeur de la tournee)
 
 Drivers :
   GET/POST/PUT/DELETE /drivers       (admin)
+  POST   /drivers/me/truck-issues    (chauffeur)
 
 Trucks :
   GET/POST/PUT/DELETE /trucks        (admin)
@@ -151,7 +150,18 @@ Notifications :
   PATCH  /notifications/:id/read     (auth)
 
 KPIs :
-  GET    /kpis/summary               (auth)
+  GET    /kpis/summary?days=30       (admin)
+
+Predictions et anomalies (admin) :
+  GET    /predictions                (derniere prediction de chaque bac)
+  GET    /predictions/summary
+  GET    /predictions/model          (modele en service et ses scores)
+  GET    /predictions/bins/:id
+  POST   /predictions/fill           (relance l'analyse)
+  POST   /predictions/train          {source: measurements | synthetic}
+  GET    /anomalies?status=&bin_id=
+  GET    /anomalies/:id
+  PATCH  /anomalies/:id              {status: RESOLVED | DISMISSED}
 
 Autres :
   GET    /health
@@ -161,7 +171,7 @@ Autres :
 5.3 Temps reel (Socket.IO)
 Evenements emis :
   bin:update, alert:new, alert:update, route:update, report:new,
-  notification:new
+  notification:new, bin:prediction, bin:anomaly
 Rooms : admin, driver:<id>, citizen. Auth via handshake.auth.token.
 
 5.4 MQTT
@@ -172,23 +182,25 @@ Topics souscrits :
 Payload telemetry (champs exacts) :
   bin_id, fill_pct, status, temp_c, temp_delta_per_min, battery_v,
   distance_cm, gps:{lat,lng}, timestamp (ISO datetime)
+  simulated (facultatif) : true pour le simulateur, enregistre dans meta.simulated
 
 Payload alert/fire :
   bin_id, timestamp (ISO datetime)
 
 Calculs :
-  fill_pct = ((TOTAL_HEIGHT_CM - distance_cm) / (TOTAL_HEIGHT_CM - DEAD_ZONE_CM)) * 100
-  clamp 0..100
+  fill_pct = ((hauteur - distance_cm) / (hauteur - zone morte)) * 100, borne 0..100
+  (dimensions propres a chaque bac, valeurs par defaut dans .env)
   status : FIRE si temp_c>=60 et delta>=3 ; sinon CRITICAL si fill>=80 ;
            WARNING si fill>=50 ; sinon OK
+  Un bac reste FIRE tant que son alerte incendie n'est pas resolue.
 
 5.5 Base de donnees (MongoDB 7, replica set rs0)
 Collections :
   users, bins, measurements (time series), trucks, drivers, alerts, routes (stops embarques),
-  reports, collection_schedule, notifications
+  reports, collection_schedule, notifications, predictions, anomalies,
+  model_versions
 Geographie : bins.position (GeoJSON Point), index 2dsphere.
-Initialisation : npm run db:init (collections + index) ; npm run seed -> 25 bacs, 1 admin,
-  3 chauffeurs, 5 camions, planning, citoyen.
+Initialisation : npm run db:init (collections + index). Aucune donnee de demo.
 
 5.6 Optimisation de tournee
 Algorithme : nearest-neighbour + 2-opt, avec bacs en feu forces en tete.
@@ -202,94 +214,66 @@ Voir backend/.env.example. Variables cles :
   JWT_EXPIRES_IN, CORS_ORIGINS, OSRM_URL (optionnel), DEPOT_LAT, DEPOT_LNG,
   FULL_THRESHOLD, FIRE_TEMP_THRESHOLD, FIRE_DELTA_THRESHOLD,
   LOW_BATTERY_THRESHOLD, TOTAL_HEIGHT_CM, DEAD_ZONE_CM, AVG_SPEED_KMH,
-  FUEL_CONSUMPTION_L_PER_100KM, CREATE_UNKNOWN_BINS, UPLOAD_DIR, MAX_UPLOAD_MB.
+  FUEL_CONSUMPTION_L_PER_100KM, CREATE_UNKNOWN_BINS, UPLOAD_DIR, MAX_UPLOAD_MB,
+  AI_SERVICE_URL, AI_REFRESH_MINUTES.
 
 5.8 Tests
-- Vitest + Supertest. Fichiers : tests/alerts.test.ts, tests/haversine.test.ts,
-  tests/integration.test.ts. Lancer : npm test.
-- Lint (typecheck) : npm run lint (tsc --noEmit).
+npm test (Vitest + Supertest). Les tests demarrent leur propre MongoDB temporaire :
+mongod doit etre installe. Typecheck : npm run lint.
 
 5.9 Scripts
-- npm run dev       : serveur en watch (tsx)
-- npm run build     : tsc -> dist/
-- npm run start     : node dist/server.js
-- npm run migrate   : applique migrations
-- npm run seed      : donnees de demo
-- npm run simulate  : simulateur MQTT (scripts/simulator.ts, --fire BIN-xxx)
-- npm test / test:watch
-- npm run lint
+Voir backend/README.md.
+
+5.10 Service IA (ai-service/)
+Le service lit MongoDB sans jamais y ecrire. Le backend l'appelle (toutes les
+AI_REFRESH_MINUTES), enregistre les resultats et previent l'admin. S'il est arrete,
+le reste de l'application continue.
+  Prevision : tendance recente (reference), regression lineaire, Random Forest et
+    XGBoost sont compares pour 6, 12 et 24 h. Le meilleur sur la periode de validation
+    est garde ; les scores affiches viennent des jours suivants, jamais vus.
+    Minimum : 14 jours et 500 mesures horaires. Sinon : tendance recente.
+  Anomalies : regles (capteur muet ou bloque, valeurs impossibles, remplissage trop
+    rapide), puis Isolation Forest pour les comportements inhabituels. Ses scores
+    viennent d'anomalies fabriquees.
+  Donnees simulees : jamais utilisees pour l'entrainement si AI_ALLOW_SYNTHETIC=false
+    (valeur de docker-compose.yml). Sinon le modele est marque « synthetic » et le
+    web affiche « Mode demonstration ».
+  Developpement : ./ai-service/dev.sh ; tests : .venv/bin/python -m pytest
 
 6. INFRASTRUCTURE
 --------------------------------------------------------------------------------
 docker-compose.yml (racine) :
-  - db : postgis/postgis:16-3.4 sur port 5433 (user smartwaste / pass smartwaste /
-    db smartwaste)
-  - mosquitto : eclipse-mosquitto:2 sur ports 1883 (MQTT) et 9001 (WS)
-  - backend : build ./backend, port 4000
+  - mongo : MongoDB 7, replica set rs0, port 27017 (local seulement). Le keyFile et
+    le replica set sont crees automatiquement au premier demarrage.
+  - mosquitto : ports 1883 (MQTT) et 9001 (WebSocket)
+  - backend : port 4000, attend que mongo soit pret
+  - ai : service IA, joignable seulement par le backend
 
-Mosquitto (mosquitto/config/mosquitto.conf) : listener 1883, anonymous autorise.
+Mosquitto accepte les connexions anonymes : a proteger avant une mise en production.
+Un Mosquitto local peut remplacer le conteneur sur le port 1883.
 
-Note : un Mosquitto local (snap) peut etre utilise sur 1883 a la place du
-conteneur.
-
-7. COMPTES DE DEMO
+7. COMPTES
 --------------------------------------------------------------------------------
-- Admin     : admin@sousse.tn / admin123
-- Chauffeur : driver1@sousse.tn / driver123 (x3 : driver1, driver2, driver3)
-- Citoyen   : citizen@sousse.tn / citizen123
+Aucune donnee de demo. L'administrateur se cree une seule fois depuis le web
+(« Premiere installation »). Il cree les comptes des chauffeurs. Les habitants
+s'inscrivent dans l'application mobile.
 
 8. INSTALLATION ET EXECUTION
 --------------------------------------------------------------------------------
-Prerequis : Node.js 20+, Docker (pour PostGIS), Mosquitto (local ou docker).
-
-1. Cloner le projet et installer les dependances :
-   cd backend && npm install
-   cd web && npm install
-   cd mobile && npm install
-
-2. Demarrer la base et le broker :
-   docker compose up -d db mosquitto
-   (ou utiliser Mosquitto snap local)
-
-3. Configurer backend/.env (copier .env.example).
-
-4. Migrer et peupler :
-   cd backend && npm run migrate && npm run seed
-
-5. Lancer le backend :
-   cd backend && npm run dev   (http://localhost:4000)
-
-6. Lancer le web :
-   cd web && npm run dev       (http://localhost:3000)
-
-7. Lancer le mobile :
-   cd mobile && npx expo start
-
-Variables clients :
-  web/.env    : VITE_API_URL=http://localhost:4000, VITE_MAPBOX_TOKEN=...
-  mobile/.env : EXPO_PUBLIC_API_URL=http://localhost:4000,
-                EXPO_PUBLIC_MAPBOX_TOKEN=...
+Voir README.md a la racine.
 
 9. CE QUI RESTE A FAIRE
 --------------------------------------------------------------------------------
-- Notifications Expo Push (optionnel)
-- OSRM reel (fallback Haversine actif)
-- Tests d'integration supplementaires
+- Ecran pour saisir les jours de passage (collection_schedule est en lecture seule)
+- Notifications push Expo (facultatif)
+- Itineraires par la route : definir OSRM_URL (sinon distances a vol d'oiseau)
+- Suivi GPS des camions : en attendant, le jumeau 3D les place a leur dernier bac collecte
 - Firmware des bacs IoT (dossier firmware/ vide)
-- Documentation OpenAPI complete (swagger stub)
-- README backend (present) a enrichir au besoin
 
 10. NOTES
 --------------------------------------------------------------------------------
-- Ne pas modifier design/ (web et mobile) ni la logique src/ lors de
-  reorganisations.
-- SQL parametre (pas d'ORM).
+- Ne pas modifier design/ (web et mobile).
 - Le serveur backend tourne sur le port 4000 par defaut.
 ================================================================================
 FIN DE DOCUMENTATION
 ================================================================================
-=== MIGRATION POSTGRESQL -> MONGODB ===
-Backend migre vers MongoDB 7 (replica set rs0). Collections: users, bins, measurements (time series), alerts, trucks, drivers, routes (stops embarques), reports, collection_schedule, notifications.
-Index: unique(email), unique(bin_id), 2dsphere(position), unique partiel alerts (bin_id,type) avec status in [NEW,IN_PROGRESS], etc.
-Transactions: session.withTransaction pour telemetry (mesure hors transaction si limite time series, update bin + alertes dans transaction).
-Endpoints et format JSON inchanges. IDs exposes en chaines.

@@ -1,66 +1,74 @@
 import crypto from 'node:crypto';
-import { ObjectId } from 'mongodb';
-import { getDb } from '../../db/mongo.js';
+import { getDb, toObjectId } from '../../db/mongo.js';
+import { toIso } from '../../utils/dates.js';
+
+const reports = () => getDb().collection('reports');
+
+export interface NewReport {
+  user_id: string;
+  type: string;
+  description?: string;
+  bin_id?: string;
+  lat?: number;
+  lng?: number;
+  photo_url: string | null;
+}
 
 function toApi(doc: any) {
   if (!doc) return null;
-  const pos = doc.position?.coordinates;
+  const [lng, lat] = doc.position?.coordinates ?? [null, null];
   return {
-    id: doc._id?.toString(),
-    tracking_number: doc.tracking_number,
-    user_id: doc.user_id ? doc.user_id.toString() : null,
-    citizen_id: doc.user_id ? doc.user_id.toString() : null,
-    bin_id: doc.bin_id ?? null,
-    type: doc.type,
-    description: doc.description ?? null,
-    photo_url: doc.photo_url ?? null,
-    gps_lat: pos ? pos[1] : doc.gps_lat ?? null,
-    gps_lng: pos ? pos[0] : doc.gps_lng ?? null,
-    status: doc.status,
-    created_at: doc.created_at instanceof Date ? doc.created_at.toISOString() : doc.created_at,
-    updated_at: doc.updated_at instanceof Date ? doc.updated_at.toISOString() : doc.updated_at,
+    id: doc._id.toString() as string,
+    tracking_number: doc.tracking_number as string,
+    user_id: doc.user_id ? String(doc.user_id) : null,
+    citizen_id: doc.user_id ? String(doc.user_id) : null,
+    bin_id: (doc.bin_id ?? null) as string | null,
+    type: doc.type as string,
+    description: (doc.description ?? null) as string | null,
+    photo_url: (doc.photo_url ?? null) as string | null,
+    gps_lat: lat as number | null,
+    gps_lng: lng as number | null,
+    status: doc.status as string,
+    created_at: toIso(doc.created_at),
+    updated_at: toIso(doc.updated_at),
   };
 }
 
 export const reportsRepo = {
   toApi,
-  async create(data: any) {
-    const tracking = 'TRK-' + crypto.randomBytes(4).toString('hex').toUpperCase();
+  async create(data: NewReport) {
     const now = new Date();
-    const doc: any = {
-      tracking_number: tracking,
-      user_id: data.citizen_id ?? data.user_id ?? null,
+    const doc: Record<string, unknown> = {
+      tracking_number: 'TRK-' + crypto.randomBytes(4).toString('hex').toUpperCase(),
+      user_id: data.user_id,
       bin_id: data.bin_id ?? null,
       type: data.type,
       description: data.description ?? null,
-      photo_url: data.photo_url ?? null,
+      photo_url: data.photo_url,
       status: 'RECEIVED',
       created_at: now,
       updated_at: now,
     };
-    if (data.lat != null && data.lng != null) {
-      doc.position = { type: 'Point', coordinates: [Number(data.lng), Number(data.lat)] };
-      doc.gps_lat = Number(data.lat);
-      doc.gps_lng = Number(data.lng);
+    if (data.lat !== undefined && data.lng !== undefined) {
+      doc.position = { type: 'Point', coordinates: [data.lng, data.lat] };
     }
-    const res = await getDb().collection('reports').insertOne(doc);
-    return toApi({ _id: res.insertedId, ...doc });
+    const res = await reports().insertOne(doc);
+    return toApi({ _id: res.insertedId, ...doc })!;
   },
-  async listMine(userId: any) {
-    const docs = await getDb().collection('reports').find({ user_id: String(userId) }).sort({ created_at: -1 }).toArray();
-    return docs.map(toApi);
+  async listMine(userId: string) {
+    const docs = await reports().find({ user_id: userId }).sort({ created_at: -1 }).toArray();
+    return docs.map((d) => toApi(d)!);
   },
   async listAll() {
-    const docs = await getDb().collection('reports').find({}).sort({ created_at: -1 }).toArray();
-    return docs.map(toApi);
+    const docs = await reports().find({}).sort({ created_at: -1 }).limit(500).toArray();
+    return docs.map((d) => toApi(d)!);
   },
-  async update(id: string, data: any) {
-    if (!ObjectId.isValid(id)) return null;
-    const set: any = { updated_at: new Date() };
-    if (data.status) set.status = data.status;
-    const doc = await getDb().collection('reports').findOneAndUpdate(
-      { _id: new ObjectId(id) },
-      { $set: set },
+  async updateStatus(id: string, status: string) {
+    const _id = toObjectId(id);
+    if (!_id) return null;
+    const doc = await reports().findOneAndUpdate(
+      { _id },
+      { $set: { status, updated_at: new Date() } },
       { returnDocument: 'after' }
     );
     return toApi(doc);

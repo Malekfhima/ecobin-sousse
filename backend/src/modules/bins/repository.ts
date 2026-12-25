@@ -1,5 +1,7 @@
-import { ObjectId } from 'mongodb';
+import { env } from '../../config/env.js';
 import { getDb } from '../../db/mongo.js';
+import { toIso } from '../../utils/dates.js';
+import { binStatus } from './status.js';
 
 function toApi(doc: any) {
   if (!doc) return null;
@@ -20,7 +22,7 @@ function toApi(doc: any) {
     temp_c: doc.temp_c,
     temp_delta_per_min: doc.temp_delta_per_min,
     battery_v: doc.battery_v,
-    last_seen: doc.last_seen instanceof Date ? doc.last_seen.toISOString() : doc.last_seen,
+    last_seen: toIso(doc.last_seen),
     lat,
     lng,
   };
@@ -33,12 +35,17 @@ export const binsRepo = {
     const query: any = {};
     if (f.status) query.status = f.status;
     if (f.district) query.district = f.district;
-    if (f.low_battery === 'true') query.battery_v = { $lt: 3.6 };
+    if (f.low_battery === 'true') query.battery_v = { $lt: env.LOW_BATTERY_THRESHOLD };
     const page = f.page ?? 1;
     const limit = f.limit ?? 50;
     const skip = (page - 1) * limit;
     const docs = await getDb().collection('bins').find(query).sort({ bin_id: 1 }).skip(skip).limit(limit).toArray();
     return docs.map(toApi);
+  },
+  /** Tous les bacs, sans pagination (calculs internes). */
+  async listAll() {
+    const docs = await getDb().collection('bins').find({}).sort({ bin_id: 1 }).toArray();
+    return docs.map((d) => toApi(d)!);
   },
   async getById(id: string) {
     const doc = await getDb().collection('bins').findOne({ bin_id: id });
@@ -50,7 +57,7 @@ export const binsRepo = {
       .find({ 'meta.bin_id': id, timestamp: { $gt: since } })
       .sort({ timestamp: 1 }).toArray();
     return docs.map((d: any) => ({
-      timestamp: d.timestamp instanceof Date ? d.timestamp.toISOString() : d.timestamp,
+      timestamp: toIso(d.timestamp),
       fill_pct: d.fill_pct,
       distance_cm: d.distance_cm,
       temp_c: d.temp_c,
@@ -102,7 +109,7 @@ export const binsRepo = {
       last_seen: null,
     };
     await getDb().collection('bins').insertOne(doc);
-    return { id: data.id };
+    return toApi(doc);
   },
   async update(id: string, data: any) {
     const set: any = {};
@@ -122,6 +129,20 @@ export const binsRepo = {
   },
   async remove(id: string) {
     await getDb().collection('bins').deleteOne({ bin_id: id });
+  },
+  /** Le bac vient d'etre vide par un chauffeur. */
+  async markEmptied(id: string) {
+    await getDb().collection('bins').updateOne({ bin_id: id }, { $set: { fill_pct: 0, status: 'OK', emptied_at: new Date() } });
+    return this.getById(id);
+  },
+  async setFire(id: string, fire: boolean) {
+    const bin = await this.getById(id);
+    if (!bin) return null;
+    await getDb().collection('bins').updateOne(
+      { bin_id: id },
+      { $set: { status: binStatus(Number(bin.fill_pct ?? 0), fire) } }
+    );
+    return this.getById(id);
   },
   async updateState(id: string, fill_pct: number, status: string, temp_c: number | null, temp_delta: number | null, battery_v: number | null) {
     await getDb().collection('bins').updateOne(

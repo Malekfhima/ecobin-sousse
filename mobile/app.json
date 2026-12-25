@@ -20,6 +20,23 @@
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "plugins": [
+      "expo-secure-store",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "EcoSousse utilise votre position pour trouver les bacs proches et situer vos signalements."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "EcoSousse accède à vos photos pour les joindre à un signalement.",
+          "cameraPermission": "EcoSousse utilise l'appareil photo pour illustrer un signalement.",
+          "microphonePermission": false
+        }
+      ]
+    ]
   }
 }

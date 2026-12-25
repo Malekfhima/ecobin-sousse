@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { scheduleController } from './controller.js';
-import { optionalAuth } from '../../middlewares/auth.js';
+import { asyncHandler } from '../../utils/asyncHandler.js';
+
 const router = Router();
-router.get('/', optionalAuth, scheduleController.list);
+router.get('/', asyncHandler(scheduleController.list));
 export default router;

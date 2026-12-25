@@ -1,30 +1,80 @@
-# SmartWaste IoT Sousse / EcoBin
+# EcoSousse / EcoBin
 
-Plateforme municipale de gestion intelligente des déchets à Sousse : supervision de 25 bacs IoT, alertes incendie, optimisation de tournées et interface chauffeur mobile.
+Gestion intelligente des déchets à Sousse : suivi des bacs connectés en temps réel, alertes incendie,
+tournées de collecte optimisées et signalements des habitants.
 
-## Arborescence
+| Dossier | Contenu |
+|---|---|
+| `backend/` | API REST, MQTT et Socket.IO (Node, Express, MongoDB) |
+| `web/` | Espace municipalité et espace chauffeur (React, Vite) |
+| `ai-service/` | Prévision du remplissage et anomalies des capteurs (Python, FastAPI) |
+| `mobile/` | Application des habitants (Expo) |
+| `mosquitto/` | Configuration du broker MQTT pour Docker |
+| `docs/` | [Documentation détaillée](docs/DOCUMENTATION.txt) |
 
-```
-ecobin-sousse/
-├── web/        # App web Vite + React (Admin + Chauffeur)
-│   ├── design/ # Écrans Stitch (Admin + Chauffeur)
-│   ├── src/
-│   ├── index.html
-│   ├── package.json
-│   └── ...
-├── mobile/     # App mobile des habitants (Expo, à venir)
-│   └── design/ # Écrans Stitch Habitants
-├── backend/    # (vide pour l'instant)
-├── firmware/   # (vide pour l'instant)
-├── docs/       # (vide pour l'instant)
-├── .gitignore
-└── README.md
-```
+Les dossiers `web/design/` et `mobile/design/` contiennent les maquettes d'origine : ne pas les modifier.
 
-## Commandes
+## Démarrer en développement
+
+Prérequis : Node.js 22 ou plus, MongoDB 7 ou plus et un broker MQTT sur le port 1883 (installés, ou via Docker).
 
 ```bash
-cd web && npm install && npm run dev
-cd mobile && npx expo start
-cd backend && npm install && npm run migrate && npm run seed && npm run dev
+# 1. API : http://localhost:4000 (documentation sur /docs)
+cd backend
+npm install
+cp .env.example .env      # à la première installation, puis changer JWT_SECRET
+npm run dev
+
+# 2. Web : http://localhost:3000
+cd web
+npm install
+cp .env.example .env
+npm run dev
+
+# 3. Analyse IA (facultatif) : port 8100, Python 3.13 ou plus
+./ai-service/dev.sh        # depuis la racine ; installe ses dépendances au premier lancement
+
+# 4. Mobile
+cd mobile
+npm install
+cp .env.example .env
+npx expo start            # ou « npm run web » pour le navigateur
+```
+
+Base de données, au choix dans `backend/.env` :
+
+- **Docker** (valeur de `.env.example`) : lancez d'abord `docker compose up -d mongo mosquitto` à la racine ;
+- **MongoDB installé sur la machine** : `MONGODB_URI=mongodb://127.0.0.1:27018/smartwaste?replicaSet=rs0&directConnection=true`,
+  et `npm run dev` démarre la base tout seul.
+
+Pour lancer aussi l'API dans Docker : `docker compose up -d --build`.
+
+## Première utilisation
+
+Aucune donnée de démonstration n'est fournie.
+
+1. Sur le web, cliquez sur « Première installation » pour créer l'administrateur (possible une seule fois).
+2. Ajoutez les bacs, les camions et les chauffeurs. Chaque chauffeur reçoit un compte.
+3. Les habitants créent leur compte depuis l'application mobile.
+4. Sans capteurs réels, simulez des mesures : `cd backend && npm run simulate`
+   (`npm run simulate -- --fire BIN-001` déclenche un incendie).
+
+## Analyse IA et jumeau 3D
+
+- **Analyse IA** : remplissage prévu à 6, 12 et 24 h, délai avant qu'un bac soit plein, anomalies des capteurs.
+  Sans modèle entraîné, la prévision prolonge le rythme récent du bac. L'entraînement demande 14 jours de mesures.
+- **Jumeau 3D** : ville en 3D avec bacs, tournées, zones et camions. Elle demande `VITE_MAPBOX_TOKEN` dans `web/.env` ;
+  sans jeton, la carte 2D et le bac en 3D restent disponibles.
+
+Pour essayer l'IA sans attendre 14 jours : `cd backend && npm run demo:history` ajoute 30 jours de mesures simulées
+aux bacs existants (`npm run demo:history -- --clear` les retire). Un modèle entraîné dessus est signalé
+« Mode démonstration » : ses scores ne disent rien de sa précision réelle.
+
+## Vérifier
+
+```bash
+cd backend && npm run lint && npm test
+cd web && npm run lint && npm run build
+cd mobile && npm run lint
+cd ai-service && .venv/bin/python -m pytest
 ```

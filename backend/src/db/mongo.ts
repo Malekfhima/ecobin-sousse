@@ -1,4 +1,4 @@
-import { MongoClient, Db, ClientSession } from 'mongodb';
+import { ClientSession, Db, MongoClient, ObjectId } from 'mongodb';
 import { env } from '../config/env.js';
 import { logger } from '../utils/logger.js';
 
@@ -34,7 +34,7 @@ export async function closeMongo(): Promise<void> {
 }
 
 export async function withTransaction<T>(fn: (session: ClientSession) => Promise<T>): Promise<T> {
-  const session = client!.startSession();
+  const session = getClient().startSession();
   try {
     let result: T;
     await session.withTransaction(async () => {
@@ -46,6 +46,7 @@ export async function withTransaction<T>(fn: (session: ClientSession) => Promise
   }
 }
 
-export function oidIsValid(id: string): boolean {
-  return /^[a-fA-F0-9]{24}$/.test(id);
+/** ObjectId a partir d'une chaine, ou null si le format est invalide. */
+export function toObjectId(id: unknown): ObjectId | null {
+  return typeof id === 'string' && /^[a-fA-F0-9]{24}$/.test(id) ? new ObjectId(id) : null;
 }

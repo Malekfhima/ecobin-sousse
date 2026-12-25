@@ -1,55 +1,33 @@
-import { useEffect, useState } from 'react';
-import { StyleSheet, Text, View, FlatList, ActivityIndicator } from 'react-native';
-import { api } from '../lib/api';
+import { StyleSheet, Text } from 'react-native';
+import { Card, List, Screen } from '../components/ui';
+import { useList } from '../lib/hooks';
+import { colors } from '../theme';
+import type { CollectionSlot } from '../types';
+
+const DAYS = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
+const dayLabel = (day: string | number) => (typeof day === 'number' ? DAYS[day % 7] : day);
 
 export default function CollectionDaysScreen() {
-  const [days, setDays] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      try {
-        const res: any = await api.get('/api/v1/schedule');
-        if (!cancelled) setDays(res?.data || []);
-      } catch {}
-      finally { if (!cancelled) setLoading(false); }
-    })();
-    return () => { cancelled = true; };
-  }, []);
-
-  if (loading) {
-    return (
-      <View style={styles.container}>
-        <ActivityIndicator color="#16A34A" />
-      </View>
-    );
-  }
-
+  const list = useList<CollectionSlot>('/schedule');
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Jours de passage</Text>
-      <FlatList
-        data={days}
-        keyExtractor={(_, i) => String(i)}
+    <Screen edges={['bottom']}>
+      <List
+        list={list}
+        style={styles.top}
         renderItem={({ item }) => (
-          <View style={styles.card}>
-            <Text style={styles.day}>{item.day_of_week}</Text>
-            <Text style={styles.meta}>{item.district}</Text>
-            <Text style={styles.time}>{item.time_of_day}</Text>
-          </View>
+          <Card>
+            <Text style={styles.day}>{dayLabel(item.day_of_week)}</Text>
+            <Text style={styles.meta}>{item.district} · {item.time_of_day}</Text>
+          </Card>
         )}
-        ListEmptyComponent={<Text style={styles.meta}>Aucun créneau</Text>}
+        empty={{ icon: 'calendar-outline', title: 'Aucun jour publié', text: 'La municipalité n’a pas encore publié le calendrier de collecte.' }}
       />
-    </View>
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F8FAFC', padding: 16 },
-  title: { fontSize: 20, fontWeight: '700', color: '#0F172A', marginBottom: 12 },
-  card: { backgroundColor: '#fff', padding: 16, borderRadius: 12, marginBottom: 8, borderWidth: 1, borderColor: '#E2E8F0' },
-  day: { fontSize: 17, fontWeight: '700', color: '#16A34A' },
-  meta: { fontSize: 13, color: '#475569', marginTop: 4 },
-  time: { fontSize: 12, color: '#94A3B8', marginTop: 2 },
+  top: { paddingTop: 16 },
+  day: { fontSize: 17, fontWeight: '700', color: colors.primary },
+  meta: { fontSize: 14, color: colors.textMuted, marginTop: 4 },
 });

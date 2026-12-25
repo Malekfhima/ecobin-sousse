@@ -1,95 +1,102 @@
 import { useState } from 'react';
-import { StyleSheet, Text, View, TouchableOpacity, Modal, TextInput, Alert, ActivityIndicator } from 'react-native';
+import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { api } from '../lib/api';
-
-const ITEMS: { label: string; icon: any; color?: string }[] = [
-  { label: 'Modifier le profil', icon: 'person-outline' },
-  { label: 'Changer de quartier', icon: 'location-outline' },
-  { label: 'Notifications', icon: 'notifications-outline' },
-  { label: 'Aide & support', icon: 'help-circle-outline' },
-  { label: 'Déconnexion', icon: 'log-out-outline', color: '#DC2626' },
-];
+import { useNavigation } from '@react-navigation/native';
+import { Button, Card, ErrorBox, Field, Screen, type IconName } from '../components/ui';
+import { api, errorMessage } from '../lib/api';
+import { useSession } from '../lib/session';
+import { colors, radius } from '../theme';
 
 export default function ProfileScreen() {
-  const [modalVisible, setModalVisible] = useState(false);
+  const navigation = useNavigation();
+  const { user, logout } = useSession();
+  const [passwordOpen, setPasswordOpen] = useState(false);
+  const [changed, setChanged] = useState(false);
+  if (!user) return null;
+  const initials = user.name.split(/\s+/).map((p) => p[0]).join('').slice(0, 2).toUpperCase();
+
+  return (
+    <Screen>
+      <ScrollView contentContainerStyle={styles.content}>
+        <View style={styles.header}>
+          <View style={styles.avatar}><Text style={styles.avatarText}>{initials}</Text></View>
+          <Text accessibilityRole="header" style={styles.name}>{user.name}</Text>
+          <Text style={styles.email}>{user.email}</Text>
+        </View>
+        {changed && <Text accessibilityRole="alert" style={styles.success}>Mot de passe modifié.</Text>}
+        <Row icon="notifications-outline" label="Notifications" onPress={() => navigation.navigate('Notifications')} />
+        <Row icon="calendar-outline" label="Jours de passage" onPress={() => navigation.navigate('Jours')} />
+        <Row icon="key-outline" label="Changer le mot de passe" onPress={() => { setChanged(false); setPasswordOpen(true); }} />
+        <Row icon="log-out-outline" label="Déconnexion" danger onPress={logout} />
+      </ScrollView>
+      {passwordOpen && (
+        <PasswordModal
+          onClose={() => setPasswordOpen(false)}
+          onDone={() => {
+            setPasswordOpen(false);
+            setChanged(true);
+          }}
+        />
+      )}
+    </Screen>
+  );
+}
+
+function Row({ icon, label, danger, onPress }: { icon: IconName; label: string; danger?: boolean; onPress: () => void }) {
+  const color = danger ? colors.danger : colors.primary;
+  return (
+    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => pressed && { opacity: 0.6 }}>
+      <Card style={styles.row}>
+        <Ionicons name={icon} size={22} color={color} />
+        <Text style={[styles.rowText, danger && { color }]}>{label}</Text>
+        {!danger && <Ionicons name="chevron-forward" size={18} color={colors.placeholder} />}
+      </Card>
+    </Pressable>
+  );
+}
+
+function PasswordModal({ onClose, onDone }: { onClose: () => void; onDone: () => void }) {
   const [current, setCurrent] = useState('');
   const [next, setNext] = useState('');
+  const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-
-  const changePassword = async () => {
-    if (!current || !next) { Alert.alert('Erreur', 'Veuillez remplir tous les champs.'); return; }
+  const submit = async () => {
+    if (!current || next.length < 6) return setError('Le nouveau mot de passe doit faire 6 caractères minimum.');
     setLoading(true);
     try {
-      await api.post('/api/v1/auth/change-password', { current_password: current, new_password: next });
-      Alert.alert('Succès', 'Mot de passe modifié.');
-      setModalVisible(false);
-      setCurrent('');
-      setNext('');
+      await api.post('/auth/change-password', { current_password: current, new_password: next });
+      onDone();
     } catch (e) {
-      Alert.alert('Erreur', 'Mot de passe actuel incorrect ou serveur indisponible.');
-    } finally {
+      setError(errorMessage(e));
       setLoading(false);
     }
   };
-
   return (
-    <View style={styles.container}>
-      <View style={styles.header}>
-        <View style={styles.avatar}>
-          <Text style={styles.avatarText}>KBA</Text>
+    <Modal transparent animationType="fade" onRequestClose={onClose}>
+      <KeyboardAvoidingView style={styles.overlay} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        <View style={styles.modal}>
+          <Text accessibilityRole="header" style={styles.name}>Changer le mot de passe</Text>
+          <ErrorBox message={error} />
+          <Field label="Mot de passe actuel" secureTextEntry autoCapitalize="none" value={current} onChangeText={setCurrent} />
+          <Field label="Nouveau mot de passe" hint="6 caractères minimum." secureTextEntry autoCapitalize="none" value={next} onChangeText={setNext} />
+          <Button label="Valider" loading={loading} onPress={submit} />
+          <Button label="Annuler" variant="link" onPress={onClose} />
         </View>
-        <Text style={styles.name}>Karim Ben Ali</Text>
-        <Text style={styles.meta}>karim.benali@sousse.tn • Sahloul</Text>
-      </View>
-      <TouchableOpacity style={styles.row} onPress={() => setModalVisible(true)}>
-        <Ionicons name="key-outline" size={20} color="#16A34A" style={styles.rowIcon} />
-        <Text style={styles.rowText}>Changer le mot de passe</Text>
-        <Ionicons name="chevron-forward" size={18} color="#94A3B8" />
-      </TouchableOpacity>
-      {ITEMS.map((it) => (
-        <TouchableOpacity key={it.label} style={styles.row}>
-          <Ionicons name={it.icon} size={20} color={it.color ?? '#16A34A'} style={styles.rowIcon} />
-          <Text style={[styles.rowText, it.color ? { color: it.color } : null]}>{it.label}</Text>
-          <Ionicons name="chevron-forward" size={18} color="#94A3B8" />
-        </TouchableOpacity>
-      ))}
-
-      <Modal visible={modalVisible} transparent animationType="slide">
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalCard}>
-            <Text style={styles.modalTitle}>Changer le mot de passe</Text>
-            <TextInput style={styles.input} value={current} onChangeText={setCurrent} placeholder="Mot de passe actuel" secureTextEntry />
-            <TextInput style={styles.input} value={next} onChangeText={setNext} placeholder="Nouveau mot de passe" secureTextEntry />
-            <TouchableOpacity style={styles.button} onPress={changePassword} disabled={loading}>
-              {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>Valider</Text>}
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.cancelBtn} onPress={() => setModalVisible(false)}>
-              <Text style={styles.cancelText}>Annuler</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      </Modal>
-    </View>
+      </KeyboardAvoidingView>
+    </Modal>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F8FAFC', padding: 16 },
-  header: { alignItems: 'center', marginBottom: 20 },
-  avatar: { width: 72, height: 72, borderRadius: 36, backgroundColor: '#16A34A', alignItems: 'center', justifyContent: 'center', marginBottom: 8 },
-  avatarText: { color: '#fff', fontWeight: '700', fontSize: 20 },
-  name: { fontSize: 18, fontWeight: '700', color: '#0F172A' },
-  meta: { fontSize: 13, color: '#475569', marginTop: 2 },
-  row: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#fff', padding: 16, borderRadius: 12, marginBottom: 8, borderWidth: 1, borderColor: '#E2E8F0', gap: 12 },
-  rowIcon: { width: 22 },
-  rowText: { flex: 1, color: '#0F172A', fontWeight: '600' },
-  modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'center', padding: 24 },
-  modalCard: { backgroundColor: '#fff', borderRadius: 16, padding: 20 },
-  modalTitle: { fontSize: 18, fontWeight: '700', color: '#0F172A', marginBottom: 12 },
-  input: { backgroundColor: '#F8FAFC', borderWidth: 1, borderColor: '#CBD5E1', borderRadius: 10, padding: 12, marginBottom: 10, fontSize: 15 },
-  button: { backgroundColor: '#16A34A', padding: 14, borderRadius: 12, alignItems: 'center', marginTop: 4 },
-  buttonText: { color: '#fff', fontWeight: '600', fontSize: 16 },
-  cancelBtn: { marginTop: 8, alignItems: 'center', padding: 10 },
-  cancelText: { color: '#64748B', fontWeight: '600' },
+  content: { gap: 10, paddingBottom: 24 },
+  header: { alignItems: 'center', gap: 4, paddingVertical: 24 },
+  avatar: { width: 76, height: 76, borderRadius: 38, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', marginBottom: 8 },
+  avatarText: { color: colors.onColor, fontWeight: '700', fontSize: 24 },
+  name: { fontSize: 20, fontWeight: '700', color: colors.text },
+  email: { fontSize: 14, color: colors.textMuted },
+  success: { padding: 14, borderRadius: radius.sm, backgroundColor: colors.primarySoft, color: colors.primary, fontWeight: '600' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 54 },
+  rowText: { flex: 1, fontSize: 15, fontWeight: '600', color: colors.text },
+  overlay: { flex: 1, justifyContent: 'center', padding: 20, backgroundColor: 'rgba(15,23,42,0.6)' },
+  modal: { gap: 14, padding: 20, borderRadius: radius.lg, backgroundColor: colors.surface },
 });

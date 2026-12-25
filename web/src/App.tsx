@@ -1,151 +1,40 @@
-import { useState } from 'react';
-import { AdminAlertsCenter } from './components/admin/AdminAlertsCenter';
-import { AdminBinsManager } from './components/admin/AdminBinsManager';
-import { AdminCitizenReports } from './components/admin/AdminCitizenReports';
-import { AdminFleetManager } from './components/admin/AdminFleetManager';
-import { AdminKpisView } from './components/admin/AdminKpisView';
-import { AdminMapDashboard } from './components/admin/AdminMapDashboard';
-import { AdminRouteOptimizer } from './components/admin/AdminRouteOptimizer';
-import { AdminShell } from './components/admin/AdminShell';
+import { Loader2, Recycle } from 'lucide-react';
+import { AdminApp } from './components/admin/AdminApp';
 import { DriverApp } from './components/driver/DriverApp';
 import { LoginView } from './components/LoginView';
-import { useEcoSousseStore } from './hooks/useEcoSousseStore';
-import { AdminRoute, Role } from './types';
-
-type AppMode = 'login' | 'admin' | 'driver';
+import { Button, ToastProvider } from './components/ui';
+import { useSession } from './hooks/useSession';
+import { useTheme } from './hooks/useTheme';
 
 export default function App() {
-  const {
-    state,
-    darkMode,
-    activeAlertsCount,
-    toggleDarkMode,
-    addOrUpdateBin,
-    deleteBin,
-    assignAlert,
-    resolveAlert,
-    addOrUpdateDriver,
-    deleteDriver,
-    updateReportState,
-    addBinToRoute,
-    saveOptimizedRoute,
-    startDriverRoute,
-    markStopCollected,
-    acknowledgeFire,
-    reportTruckIssue,
-  } = useEcoSousseStore();
+  const { user, restoring, login, logout } = useSession();
+  const theme = useTheme();
 
-  const [mode, setMode] = useState<AppMode>('login');
-  const [adminRoute, setAdminRoute] = useState<AdminRoute>('map');
-  const [searchQuery, setSearchQuery] = useState('');
-
-  const handleLogin = (role: Role) => {
-    setMode(role);
-    setSearchQuery('');
-  };
-
-  const handleAdminNavigate = (nextRoute: AdminRoute) => {
-    setAdminRoute(nextRoute);
-    setSearchQuery('');
-  };
-
-  if (mode === 'login') {
+  if (restoring) {
     return (
-      <LoginView activeBinsCount={state.bins.length} onLogin={handleLogin} />
+      <div role="status" aria-label="Chargement" className="min-h-screen flex items-center justify-center">
+        <Loader2 className="w-8 h-8 animate-spin text-primary" aria-hidden />
+      </div>
     );
   }
+  if (!user) return <LoginView onLogin={login} />;
 
-  if (mode === 'driver') {
-    return (
-      <DriverApp
-        bins={state.bins}
-        route={state.activeRoute}
-        fireAcknowledged={state.fireAcknowledgedByDriver}
-        onStartRoute={startDriverRoute}
-        onMarkCollected={markStopCollected}
-        onAcknowledgeFire={acknowledgeFire}
-        onReportIssue={reportTruckIssue}
-        onSwitchToAdmin={() => setMode('admin')}
-        onLogout={() => setMode('login')}
-      />
-    );
-  }
-
+  // `key` : un changement d'utilisateur repart d'un etat vierge.
   return (
-    <AdminShell
-      activeRoute={adminRoute}
-      onNavigate={handleAdminNavigate}
-      activeAlertsCount={activeAlertsCount}
-      searchQuery={searchQuery}
-      onSearchChange={setSearchQuery}
-      darkMode={darkMode}
-      onToggleDarkMode={toggleDarkMode}
-      onSwitchToDriver={() => setMode('driver')}
-      onLogout={() => setMode('login')}
-    >
-      {adminRoute === 'map' && (
-        <AdminMapDashboard
-          bins={state.bins}
-          searchQuery={searchQuery}
-          activeRouteId={state.activeRoute.id}
-          activeRouteBinIds={state.activeRoute.stops.map((s) => s.binId)}
-          onAddBinToRoute={addBinToRoute}
-          onGoToAlerts={() => handleAdminNavigate('alerts')}
-        />
+    <ToastProvider key={user.id}>
+      {user.role === 'admin' && <AdminApp user={user} theme={theme} onLogout={logout} />}
+      {user.role === 'driver' && <DriverApp user={user} onLogout={logout} />}
+      {user.role === 'citizen' && (
+        <main className="min-h-screen flex flex-col items-center justify-center gap-4 p-6 text-center">
+          <Recycle className="w-10 h-10 text-primary" aria-hidden />
+          <h1 className="font-headline text-xl font-bold">Bonjour {user.name}</h1>
+          <p className="text-sm text-on-surface-variant max-w-sm">
+            Les comptes habitants s’utilisent dans l’application mobile EcoSousse. Cet espace est réservé à la
+            municipalité et aux chauffeurs.
+          </p>
+          <Button variant="secondary" onClick={logout}>Se déconnecter</Button>
+        </main>
       )}
-
-      {adminRoute === 'alerts' && (
-        <AdminAlertsCenter
-          alerts={state.alerts}
-          drivers={state.drivers}
-          resolvedTodayCount={state.resolvedTodayCount}
-          searchQuery={searchQuery}
-          onAssignAlert={assignAlert}
-          onResolveAlert={resolveAlert}
-        />
-      )}
-
-      {adminRoute === 'routes' && (
-        <AdminRouteOptimizer
-          bins={state.bins}
-          drivers={state.drivers}
-          trucks={state.trucks}
-          activeRoute={state.activeRoute}
-          searchQuery={searchQuery}
-          onSaveRoute={saveOptimizedRoute}
-          onOpenDriverView={() => setMode('driver')}
-        />
-      )}
-
-      {adminRoute === 'bins' && (
-        <AdminBinsManager
-          bins={state.bins}
-          searchQuery={searchQuery}
-          onSaveBin={addOrUpdateBin}
-          onDeleteBin={deleteBin}
-        />
-      )}
-
-      {adminRoute === 'fleet' && (
-        <AdminFleetManager
-          drivers={state.drivers}
-          trucks={state.trucks}
-          searchQuery={searchQuery}
-          onSaveDriver={addOrUpdateDriver}
-          onDeleteDriver={deleteDriver}
-        />
-      )}
-
-      {adminRoute === 'reports' && (
-        <AdminCitizenReports
-          reports={state.reports}
-          truckIssueReports={state.truckIssueReports}
-          searchQuery={searchQuery}
-          onUpdateState={updateReportState}
-        />
-      )}
-
-      {adminRoute === 'kpis' && <AdminKpisView bins={state.bins} />}
-    </AdminShell>
+    </ToastProvider>
   );
 }
