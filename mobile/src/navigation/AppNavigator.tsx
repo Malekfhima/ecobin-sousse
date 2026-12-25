@@ -7,6 +7,7 @@ import type { IconName } from '@/components/ui';
 import { useSession } from '@/lib/session';
 import BinsListScreen from '@/screens/BinsListScreen';
 import CollectionDaysScreen from '@/screens/CollectionDaysScreen';
+import ForgotPasswordScreen from '@/screens/ForgotPasswordScreen';
 import HomeMapScreen from '@/screens/HomeMapScreen';
 import LoginScreen from '@/screens/LoginScreen';
 import MyReportsScreen from '@/screens/MyReportsScreen';
@@ -73,7 +74,10 @@ export default function AppNavigator() {
             <Stack.Screen name="Jours" component={CollectionDaysScreen} options={{ headerShown: true, title: 'Jours de passage' }} />
           </>
         ) : onboarded ? (
-          <Stack.Screen name="Login" component={LoginScreen} />
+          <>
+            <Stack.Screen name="Login" component={LoginScreen} />
+            <Stack.Screen name="MotDePasseOublie" component={ForgotPasswordScreen} options={{ headerShown: true, title: 'Mot de passe oublié' }} />
+          </>
         ) : (
           <Stack.Screen name="Onboarding" component={OnboardingScreen} />
         )}

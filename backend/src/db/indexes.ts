@@ -17,6 +17,10 @@ export async function ensureIndexes(db: Db): Promise<void> {
   // users
   await db.collection('users').createIndex({ email: 1 }, { unique: true });
 
+  // codes de mot de passe oublie : effaces 2 h apres le dernier envoi
+  await db.collection('password_resets').createIndex({ user_id: 1 }, { unique: true });
+  await db.collection('password_resets').createIndex({ expires_at: 1 }, { expireAfterSeconds: 2 * 3600 });
+
   // bins
   const bins = db.collection('bins');
   await bins.createIndex({ bin_id: 1 }, { unique: true });

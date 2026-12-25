@@ -35,9 +35,24 @@ donnée de démonstration.
 L'administrateur se crée une seule fois depuis le web (« Première installation »), puis crée les comptes des chauffeurs.
 Les habitants s'inscrivent dans l'application mobile.
 
+### Mot de passe oublié
+
+| Acteur | Fonctionnement |
+|---|---|
+| Administrateur (web), habitant (mobile) | Code à 6 chiffres reçu par e-mail : 15 minutes, 5 essais, usage unique |
+| Chauffeur | Aucun e-mail : l'administrateur choisit un nouveau mot de passe dans « Chauffeurs & camions » |
+
+La réponse de l'API est la même que le compte existe ou non. Un seul code par minute et cinq par heure et par compte.
+Une réinitialisation déconnecte les appareils déjà connectés.
+
+Envoi : remplir `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` et `MAIL_FROM` (facultatif). Avec Gmail :
+`smtp.gmail.com`, port 587, et un mot de passe d'application, pas celui du compte. Sans `SMTP_HOST`, le code s'affiche
+dans le terminal en développement ; en production, la demande est refusée.
+
 ## Configuration (`backend/.env`, modèle dans `.env.example`)
 
 `MONGODB_URI`, `MONGODB_DB`, `MQTT_URL`, `MQTT_USERNAME`, `MQTT_PASSWORD`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `CORS_ORIGINS`,
+`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`,
 `OSRM_URL` (facultatif), `DEPOT_LAT`, `DEPOT_LNG`, `FULL_THRESHOLD`, `FIRE_TEMP_THRESHOLD`, `FIRE_DELTA_THRESHOLD`,
 `LOW_BATTERY_THRESHOLD`, `TOTAL_HEIGHT_CM`, `DEAD_ZONE_CM`, `AVG_SPEED_KMH`, `FUEL_CONSUMPTION_L_PER_100KM`,
 `CREATE_UNKNOWN_BINS`, `UPLOAD_DIR`, `MAX_UPLOAD_MB`, `AI_SERVICE_URL`, `AI_REFRESH_MINUTES`.

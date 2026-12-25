@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useNavigation } from '@react-navigation/native';
 import { Button, ErrorBox, Field, Screen } from '@/components/ui';
 import { apiUrl, errorMessage } from '@/lib/api';
 import { useSession } from '@/lib/session';
 import { colors } from '@/theme';
 
 export default function LoginScreen() {
+  const navigation = useNavigation();
   const { login, register } = useSession();
   const [registering, setRegistering] = useState(false);
   const [name, setName] = useState('');
@@ -49,6 +51,9 @@ export default function LoginScreen() {
           onSubmitEditing={submit}
         />
         <Button label={registering ? 'Créer mon compte' : 'Se connecter'} loading={loading} onPress={submit} />
+        {!registering && (
+          <Button variant="link" label="Mot de passe oublié ?" onPress={() => navigation.navigate('MotDePasseOublie', { email: email.trim() })} />
+        )}
         <Button
           variant="link"
           label={registering ? 'J’ai déjà un compte' : 'Créer un compte'}

@@ -6,7 +6,7 @@ Point d'entrée : `src/main.tsx`, puis `src/App.tsx`, qui choisit l'espace selon
 
 | Emplacement | Rôle |
 |---|---|
-| `features/auth/` | Connexion et première installation |
+| `features/auth/` | Connexion, mot de passe oublié et première installation |
 | `features/admin/` | `AdminApp` (données et navigation), `pages/`, `components/` (`ai`, `alerts`, `bins`, `fleet`, `twin`) |
 | `features/driver/` | `DriverApp`, `pages/`, `components/` |
 | `components/layout/` | `AppShell`, cadre commun aux deux espaces : `Sidebar`, `TopBar`, `BottomNav` |

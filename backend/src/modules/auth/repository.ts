@@ -55,6 +55,11 @@ export const authRepo = {
     const _id = toObjectId(id);
     if (_id && Object.keys(set).length) await users().updateOne({ _id }, { $set: set }, { session });
   },
+  /** Nouveau mot de passe ; toutes les sessions ouvertes deviennent invalides. */
+  async resetPassword(id: string, passwordHash: string) {
+    const _id = toObjectId(id);
+    if (_id) await users().updateOne({ _id }, { $set: { password_hash: passwordHash }, $inc: { session_version: 1 } });
+  },
   async remove(id: string, session?: ClientSession) {
     const _id = toObjectId(id);
     if (_id) await users().deleteOne({ _id }, { session });

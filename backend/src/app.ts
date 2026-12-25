@@ -40,9 +40,11 @@ app.use('/docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 const api = express.Router();
 // Limite plus stricte contre les essais de mots de passe (seuls les echecs comptent).
 api.use(
-  ['/auth/login', '/auth/register', '/auth/change-password'],
+  ['/auth/login', '/auth/register', '/auth/change-password', '/auth/reset-password'],
   rateLimit({ windowMs: minutes(15), limit: 20, skipSuccessfulRequests: true, message: tooMany, skip })
 );
+// Ici chaque demande compte : elle peut envoyer un e-mail.
+api.use('/auth/forgot-password', rateLimit({ windowMs: minutes(15), limit: 10, message: tooMany, skip }));
 api.use('/auth', authRouter);
 api.use('/bins', binsRouter);
 api.use('/alerts', alertsRouter);

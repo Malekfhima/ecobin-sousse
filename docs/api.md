@@ -8,6 +8,8 @@ Documentation interactive : <http://localhost:4000/docs>. Le serveur utilise le 
 Auth :
   POST   /auth/login
   POST   /auth/register
+  POST   /auth/forgot-password       envoie un code par e-mail (admin, habitant)
+  POST   /auth/reset-password        { email, code, new_password }
   GET    /auth/me                    (auth)
   POST   /auth/change-password       (auth)
   PUT    /auth/users/:id/password    (admin)

@@ -62,6 +62,7 @@ export type TabParams = {
 export type StackParams = {
   Onboarding: undefined;
   Login: undefined;
+  MotDePasseOublie: { email: string } | undefined;
   Main: NavigatorScreenParams<TabParams> | undefined;
   Notifications: undefined;
   Jours: undefined;

@@ -1,0 +1,232 @@
+================================================================================
+ECOBIN / ECOSOUSSE - TECHNOLOGIES UTILISÉES ET DONNÉES TRAITÉES PAR L'IA
+================================================================================
+Versions relevées dans le projet le 25/12/2026.
+
+SOMMAIRE
+  1. Vue d'ensemble
+  2. Application web (municipalité et chauffeurs)
+  3. Application mobile (habitants)
+  4. Backend (serveur)
+  5. Base de données et communication
+  6. Intelligence artificielle : technologies
+  7. Intelligence artificielle : données traitées
+  8. Objet connecté (bac)
+  9. Outils, tests et déploiement
+
+
+1. VUE D'ENSEMBLE
+--------------------------------------------------------------------------------
+  Bac (ESP32) --MQTT--> Backend --> MongoDB --> Service IA
+                           |                        |
+                           |<------ résultats ------+
+                           +--> Web (municipalité, chauffeurs)
+                           +--> Mobile (habitants)
+
+  Partie        Langage            Technologie principale
+  Web           TypeScript         React + Vite
+  Mobile        TypeScript         React Native + Expo
+  Backend       TypeScript         Node.js + Express
+  Base          -                  MongoDB
+  IA            Python             FastAPI + scikit-learn + XGBoost
+  Bac           C++ (Arduino)      ESP32
+
+
+2. APPLICATION WEB (dossier web/)
+--------------------------------------------------------------------------------
+  TypeScript 7.1          Langage
+  React 19.3              Interface utilisateur
+  Vite 8.4                Serveur de développement et compilation
+  Tailwind CSS 4.3        Mise en forme, mode clair et sombre
+  Leaflet 1.9             Carte 2D (fond OpenStreetMap)
+  Mapbox GL 3.37          Ville en 3D (facultatif, demande un jeton)
+  Three.js 0.188          Bac en 3D
+  Socket.IO client 4.8    Mises à jour en temps réel
+  Lucide React 0.546      Icônes
+
+
+3. APPLICATION MOBILE (dossier mobile/)
+--------------------------------------------------------------------------------
+  TypeScript 6.0          Langage
+  React Native 0.88       Application Android et iPhone
+  Expo SDK 58             Outils de développement et accès au téléphone
+  React Navigation 7      Navigation entre les écrans
+  expo-location           Position GPS
+  expo-image-picker       Appareil photo et galerie
+  expo-file-system        Envoi de la photo
+  expo-secure-store       Stockage sécurisé de la session
+  WebView                 Carte (Leaflet / OpenStreetMap, ou Mapbox avec un jeton)
+
+
+4. BACKEND (dossier backend/)
+--------------------------------------------------------------------------------
+  Node.js 22 ou plus      Exécution
+  TypeScript 5.9          Langage
+  Express 4.22            API REST
+  Socket.IO 4.8           Temps réel vers le web
+  MQTT.js 5.18            Réception des mesures des bacs
+  Pilote MongoDB 6.22     Accès à la base de données
+  Zod 3.25                Validation des données reçues
+  JSON Web Token 9.0      Authentification
+  bcryptjs 2.4            Chiffrement (hachage) des mots de passe
+  Helmet 8.3              En-têtes HTTP de sécurité
+  express-rate-limit 7.5  Limitation du nombre de requêtes
+  CORS 2.8                Sites autorisés à appeler l'API
+  Multer 1.4              Réception des photos
+  Nodemailer 11           Envoi des codes de mot de passe oublié par e-mail
+  Pino 9.14               Journaux
+  Swagger UI 5.0          Documentation de l'API (http://localhost:4000/docs)
+
+  Algorithmes de tournée :
+    - Haversine : distance à vol d'oiseau
+    - Plus proche voisin puis 2-opt : ordre de passage
+    - OSRM (facultatif) : distances et trajets par la route
+
+
+5. BASE DE DONNÉES ET COMMUNICATION
+--------------------------------------------------------------------------------
+  MongoDB 7 ou plus       Base de données (replica set)
+    - Série temporelle    Collection « measurements » : historique des mesures
+    - Index 2dsphere      Recherche des bacs les plus proches
+  Eclipse Mosquitto 2     Broker MQTT
+  MQTT                    Bac vers backend
+  HTTP / REST (JSON)      Web, mobile et IA avec le backend
+  WebSocket (Socket.IO)   Backend vers web
+
+
+6. INTELLIGENCE ARTIFICIELLE : TECHNOLOGIES (dossier ai-service/)
+--------------------------------------------------------------------------------
+  Python 3.13 ou plus     Langage
+  FastAPI 0.168           API du service (port 8100)
+  Uvicorn 0.58            Serveur
+  pandas 3.1              Préparation des données
+  NumPy 2.5               Calcul
+  scikit-learn 1.10       Modèles et mesures de qualité
+  XGBoost 3.5             Modèle de prévision
+  PyMongo 4.20            Lecture de MongoDB
+  joblib 1.6              Sauvegarde du modèle entraîné
+
+  A. Prévision du remplissage à 6 h, 12 h et 24 h
+     Quatre méthodes comparées, la plus précise est gardée pour chaque durée :
+       - Tendance récente (référence, sans apprentissage)
+       - Régression linéaire
+       - Random Forest
+       - XGBoost
+     Découpage dans le temps : 70 % apprentissage, 15 % validation, 15 % test.
+     Mesures de qualité : MAE, RMSE, R².
+
+  B. Détection d'anomalies des capteurs
+       - Règles fixes (voir 7.4)
+       - Isolation Forest pour les comportements inhabituels
+     Mesures de qualité : précision et rappel, sur des anomalies fabriquées.
+
+
+7. INTELLIGENCE ARTIFICIELLE : DONNÉES TRAITÉES
+--------------------------------------------------------------------------------
+L'IA lit MongoDB et n'y écrit jamais. Le backend enregistre ses résultats.
+
+7.1 Données lues
+
+  Mesures des capteurs (collection « measurements »), regroupées par bac et par
+  heure :
+    Champ             Contenu                           Valeur gardée par heure
+    meta.bin_id       Identifiant du bac                -
+    timestamp         Date et heure                     Heure, et dernière mesure
+    fill_pct          Remplissage (%)                   Dernière
+    temp_c            Température (°C)                  Maximum
+    battery_v         Tension de la batterie (V)        Dernière
+    distance_cm       Distance capteur-déchets (cm)     Minimum et maximum
+    meta.simulated    Mesure simulée ou réelle          -
+
+  Informations des bacs (collection « bins ») :
+    bin_id            Identifiant
+    fill_pct          Remplissage actuel
+    status            État (OK, WARNING, CRITICAL, FIRE)
+    height_cm         Hauteur du bac
+    last_seen         Dernière mesure reçue
+    emptied_at        Dernière collecte
+
+  Période lue : 120 jours pour l'entraînement, 14 jours pour l'analyse.
+
+7.2 Données calculées, utilisées pour prévoir le remplissage
+
+    fill                Remplissage actuel (%)
+    rate_3h             Vitesse de remplissage sur 3 h (points par heure)
+    rate_6h             Vitesse sur 6 h
+    rate_24h            Vitesse sur 24 h
+    rate_72h            Vitesse sur 72 h
+    hours_since_empty   Heures depuis la dernière collecte (240 au plus)
+    hour_sin, hour_cos  Heure de la journée (heure de Tunis)
+    is_weekend          Samedi ou dimanche
+    temp                Température (°C)
+
+  Valeur à prévoir : hausse du remplissage dans 6 h, 12 h et 24 h.
+
+7.3 Nettoyage des données
+    - Une baisse d'au moins 15 points compte comme une collecte.
+    - Les périodes où un bac a été collecté sont exclues de l'apprentissage.
+    - Les trous de 3 h au plus sont complétés avec la dernière valeur.
+    - Dans une même heure, une mesure réelle remplace une mesure simulée.
+    - Mesures simulées et réelles ne sont jamais comparées entre elles.
+
+7.4 Données utilisées pour détecter les anomalies
+
+  Règles :
+    Capteur muet              Aucune mesure depuis plus de 3 h
+    Distance impossible       0 cm ou moins, ou plus de 1,2 fois la hauteur du bac
+    Température impossible    Hors de -20 à 90 °C
+    Batterie impossible       Hors de 2,5 à 5 V
+    Remplissage trop rapide   Au moins 20 points en 1 h, seuil adapté à chaque bac
+                              (40 points si l'historique est trop court)
+    Capteur bloqué            Distance strictement identique pendant 48 h
+
+  Isolation Forest, trois variations d'une heure à l'autre :
+    remplissage, température, tension de la batterie
+    (comparées aux variations habituelles de chaque bac)
+
+7.5 Résultats produits
+    - Remplissage prévu à 6 h, 12 h et 24 h
+    - Nombre d'heures avant que le bac soit plein (7 jours au plus)
+    - Conseil : collecter maintenant, sous 12 h, sous 24 h, ou rien à faire
+    - Anomalies : type, gravité, message et date
+
+7.6 Quantité de données nécessaire
+    Première estimation (tendance)   Quelques heures de mesures
+    Entraînement du modèle           Au moins 14 jours et 500 heures de mesures
+
+7.7 Données que l'IA n'utilise PAS
+    - Comptes, noms, e-mails et mots de passe
+    - Signalements et photos des habitants
+    - Position GPS des bacs, des habitants et des chauffeurs
+    - Alerte incendie : elle est calculée par une règle du backend
+      (60 °C ou plus et hausse d'au moins 3 °C par minute), pas par l'IA
+
+7.8 Données simulées
+    Un modèle entraîné avec des données simulées est marqué « Mode démonstration ».
+    Ses scores ne prouvent pas sa précision sur de vrais bacs.
+
+
+8. OBJET CONNECTÉ (dossier iot/)
+--------------------------------------------------------------------------------
+  ESP32                   Microcontrôleur avec Wi-Fi
+  C++ / Arduino           Programme
+  HC-SR04                 Capteur à ultrasons : distance, donc remplissage
+  DHT22                   Capteur de température
+  OLED SSD1306            Écran
+  LED et buzzer           État du bac et alarme
+  Accu 18650, TP4056, MT3608   Alimentation prévue pour le vrai montage
+  Bibliothèques           PubSubClient, ArduinoJson, DHT sensor library,
+                          Adafruit GFX, Adafruit SSD1306, Adafruit Unified Sensor
+  Wokwi                   Simulation du circuit
+  OpenSCAD                Conception 3D du boîtier
+
+
+9. OUTILS, TESTS ET DÉPLOIEMENT
+--------------------------------------------------------------------------------
+  Git                     Gestion des versions
+  npm, pip                Installation des bibliothèques
+  Docker Compose          Lancement de MongoDB, Mosquitto, backend et IA
+  Vitest 2.1, Supertest 7.3    Tests du backend
+  pytest 9.2, HTTPX 0.29       Tests de l'IA
+  Stitch                  Maquettes des écrans (dossiers design/)
+================================================================================

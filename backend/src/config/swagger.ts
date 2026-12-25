@@ -12,6 +12,8 @@ const ACCESS_LABEL: Record<Access, string> = {
 const ENDPOINTS: Array<[string, string, Access, string, object?]> = [
   ['post', '/auth/login', 'public', 'Connexion', { email: 'admin@sousse.tn', password: 'secret123' }],
   ['post', '/auth/register', 'public', 'Inscription (citoyen, ou premier administrateur)', { email: 'a@b.tn', password: 'secret123', name: 'Nom', role: 'citizen' }],
+  ['post', '/auth/forgot-password', 'public', 'Recevoir un code par e-mail (administrateur ou habitant)', { email: 'a@b.tn' }],
+  ['post', '/auth/reset-password', 'public', 'Choisir un nouveau mot de passe avec le code', { email: 'a@b.tn', code: '123456', new_password: 'nouveau' }],
   ['get', '/auth/me', 'auth', 'Utilisateur courant'],
   ['post', '/auth/change-password', 'auth', 'Changer son mot de passe', { current_password: 'ancien', new_password: 'nouveau' }],
   ['get', '/auth/users', 'admin', 'Liste des comptes'],

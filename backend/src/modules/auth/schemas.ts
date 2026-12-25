@@ -27,6 +27,18 @@ export const changePasswordSchema = z.object({
   }),
 });
 
+export const forgotPasswordSchema = z.object({
+  body: z.object({ email: emailField }),
+});
+
+export const resetPasswordSchema = z.object({
+  body: z.object({
+    email: emailField,
+    code: z.string().trim().regex(/^\d{6}$/, 'Le code contient 6 chiffres.'),
+    new_password: passwordField,
+  }),
+});
+
 export const adminCreateUserSchema = z.object({
   body: z.object({
     email: emailField,

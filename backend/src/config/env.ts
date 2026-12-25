@@ -17,6 +17,12 @@ const schema = z.object({
   MQTT_PASSWORD: z.string().optional(),
   JWT_SECRET: z.string().min(16),
   JWT_EXPIRES_IN: z.string().default('7d'),
+  /** Envoi des codes de mot de passe oublie. Port 465 : TLS direct, sinon STARTTLS. */
+  SMTP_HOST: z.string().optional(),
+  SMTP_PORT: z.coerce.number().default(587),
+  SMTP_USER: z.string().optional(),
+  SMTP_PASS: z.string().optional(),
+  MAIL_FROM: z.string().optional(),
   CORS_ORIGINS: z.string().default('http://localhost:3000'),
   OSRM_URL: z.string().optional(),
   /** Service Python d'analyse ; vide pour le desactiver. */

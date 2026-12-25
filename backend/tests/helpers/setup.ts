@@ -8,6 +8,7 @@ Object.assign(process.env, {
   MONGODB_URI: TEST_URI,
   MONGODB_DB: TEST_DB,
   JWT_SECRET: 'test_secret_at_least_32_chars_long',
+  SMTP_HOST: '', // aucun vrai e-mail pendant les tests
   OSRM_URL: '', // les tests ne dependent d'aucun service externe
   AI_SERVICE_URL: 'http://ia.test',
   FULL_THRESHOLD: '80',

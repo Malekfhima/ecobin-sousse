@@ -3,6 +3,10 @@ import jwt from 'jsonwebtoken';
 import { env } from '../../config/env.js';
 import type { Role } from '../../types/index.js';
 import { badRequest, conflict, HttpError, orNotFound } from '../../utils/errors.js';
+import { logger } from '../../utils/logger.js';
+import { mailer } from '../../utils/mailer.js';
+import { realtime } from '../../realtime/index.js';
+import { passwordReset } from './passwordReset.js';
 import { authRepo, type PublicUser } from './repository.js';
 
 export interface NewUser {
@@ -14,8 +18,8 @@ export interface NewUser {
 
 export const hashPassword = (password: string) => bcrypt.hash(password, 10);
 
-function session(user: PublicUser) {
-  const token = jwt.sign({ sub: user.id, email: user.email, role: user.role }, env.JWT_SECRET, {
+function session(user: PublicUser, version = 0) {
+  const token = jwt.sign({ sub: user.id, email: user.email, role: user.role, v: version }, env.JWT_SECRET, {
     expiresIn: env.JWT_EXPIRES_IN as any,
   });
   return { token, user };
@@ -26,7 +30,7 @@ export const authService = {
     const user = await authRepo.findByEmail(email);
     const ok = user && (await bcrypt.compare(password, user.password_hash));
     if (!ok) throw new HttpError(401, 'INVALID_CREDENTIALS', 'E-mail ou mot de passe incorrect.');
-    return session(authRepo.toApi(user)!);
+    return session(authRepo.toApi(user)!, user.session_version);
   },
   async me(userId: string) {
     const user = await authRepo.findById(userId);
@@ -58,10 +62,22 @@ export const authService = {
     if (!(await bcrypt.compare(currentPassword, user.password_hash))) {
       throw badRequest('Mot de passe actuel incorrect.', 'INVALID_PASSWORD');
     }
-    await this.setPassword(userId, newPassword);
+    await authRepo.update(userId, { password_hash: await hashPassword(newPassword) });
   },
+  /** Repond tout de suite : ni le message ni le delai ne revelent si le compte existe. */
+  forgotPassword(email: string) {
+    if (!mailer.available()) {
+      throw new HttpError(503, 'MAIL_UNAVAILABLE', 'L’envoi d’e-mails n’est pas configuré sur le serveur.');
+    }
+    passwordReset.sendCode(email).catch((e) => logger.error({ err: e }, 'E-mail de mot de passe oublie non envoye'));
+  },
+  async resetPassword(email: string, code: string, newPassword: string) {
+    await this.setPassword(await passwordReset.useCode(email, code), newPassword);
+  },
+  /** Reinitialisation (code ou administrateur) : les appareils deja connectes sont deconnectes. */
   async setPassword(userId: string, newPassword: string) {
     orNotFound(await authRepo.findById(userId), 'Utilisateur introuvable.');
-    await authRepo.update(userId, { password_hash: await hashPassword(newPassword) });
+    await authRepo.resetPassword(userId, await hashPassword(newPassword));
+    realtime.disconnectUser(userId);
   },
 };

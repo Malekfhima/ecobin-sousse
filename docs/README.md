@@ -9,6 +9,7 @@
 | [api.md](api.md) | Endpoints REST, temps réel, messages MQTT |
 | [ia.md](ia.md) | Prévisions et anomalies |
 | [infrastructure.md](infrastructure.md) | Docker, ports, points à protéger |
+| [TECHNOLOGIES.txt](TECHNOLOGIES.txt) | Toutes les technologies et les données traitées par l'IA |
 | [a-faire.md](a-faire.md) | Ce qui reste à faire |
 
 Matériel : [bac connecté](../iot/README.md). Installation : [README principal](../README.md).

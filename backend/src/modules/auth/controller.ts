@@ -20,6 +20,14 @@ export const authController = {
     await authService.changePassword(req.user!.sub, req.body.current_password, req.body.new_password);
     res.json({ ok: true });
   },
+  async forgotPassword(req: Request, res: Response) {
+    authService.forgotPassword(req.body.email);
+    res.json({ ok: true });
+  },
+  async resetPassword(req: Request, res: Response) {
+    await authService.resetPassword(req.body.email, req.body.code, req.body.new_password);
+    res.json({ ok: true });
+  },
   async adminSetPassword(req: Request, res: Response) {
     await authService.setPassword(req.params.id, req.body.password);
     res.json({ ok: true });
