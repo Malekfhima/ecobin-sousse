@@ -1,37 +1,33 @@
 import React, { useState } from 'react';
 import {
-  BarChart3,
-  Box,
-  BrainCircuit,
-  Bell,
-  BellRing,
-  LogOut,
-  Map,
-  Menu,
-  MessageSquareWarning,
-  Moon,
-  PanelLeftClose,
-  PanelLeftOpen,
-  Recycle,
-  Route,
-  Search,
-  KeyRound,
-  Sun,
-  Trash2,
-  Truck,
-  X,
+  Bell, KeyRound, LogOut, Menu, Moon, PanelLeftClose, PanelLeftOpen, Recycle, Search, Sun, X, type LucideIcon,
 } from 'lucide-react';
-import { initials } from '../../lib/format';
-import type { AdminRoute, User } from '../../types';
-import { IconButton } from '../ui';
-import { ChangePasswordModal } from '../ui/ChangePasswordModal';
+import { initials } from '../lib/format';
+import type { User } from '../types';
+import { IconButton } from './ui';
+import { ChangePasswordModal } from './ui/ChangePasswordModal';
 
-interface AdminShellProps {
+export interface NavItem<R extends string> {
+  id: R;
+  label: string;
+  icon: LucideIcon;
+  /** Absent : la page n'a pas de recherche. */
+  search?: string;
+  /** Libelle court pour la barre du bas (telephone). Absent : page accessible par le menu. */
+  short?: string;
+}
+
+interface AppShellProps<R extends string> {
   user: User;
+  /** Sous le logo. */
+  tagline: string;
+  /** Sous le nom de l'utilisateur. */
+  affiliation: string;
+  items: Array<NavItem<R>>;
   online: boolean;
   theme: { dark: boolean; toggle: () => void };
-  activeRoute: AdminRoute;
-  onNavigate: (route: AdminRoute) => void;
+  activeRoute: R;
+  onNavigate: (route: R) => void;
   activeAlertsCount: number;
   searchQuery: string;
   onSearchChange: (q: string) => void;
@@ -39,37 +35,12 @@ interface AdminShellProps {
   children: React.ReactNode;
 }
 
-const NAV_ITEMS: Array<{
-  id: AdminRoute;
-  label: string;
-  icon: React.FC<{ className?: string }>;
-  badge?: boolean;
-}> = [
-  { id: 'map', label: 'Carte des bacs', icon: Map },
-  { id: 'twin', label: 'Jumeau 3D', icon: Box },
-  { id: 'alerts', label: "Centre d'alertes", icon: BellRing, badge: true },
-  { id: 'ai', label: 'Analyse IA', icon: BrainCircuit },
-  { id: 'routes', label: 'Tournées', icon: Route },
-  { id: 'bins', label: 'Gestion des bacs', icon: Trash2 },
-  { id: 'fleet', label: 'Chauffeurs & camions', icon: Truck },
-  { id: 'reports', label: 'Signalements', icon: MessageSquareWarning },
-  { id: 'kpis', label: 'Indicateurs', icon: BarChart3 },
-];
-
-const SEARCH_PLACEHOLDERS: Record<AdminRoute, string> = {
-  map: 'Rechercher un bac (ex: BIN-014) ou quartier...',
-  alerts: 'Rechercher une alerte ou un bac...',
-  routes: 'Rechercher un bac éligible ou quartier...',
-  bins: 'Filtrer par ID, adresse ou type de déchet...',
-  fleet: 'Rechercher un chauffeur ou un camion...',
-  reports: 'Rechercher un numéro de suivi (TRK-...)...',
-  kpis: '',
-  ai: 'Rechercher un bac ou quartier...',
-  twin: 'Rechercher un bac ou quartier...',
-};
-
-export const AdminShell: React.FC<AdminShellProps> = ({
+/** Cadre commun aux espaces municipalite et chauffeur. Chaque espace doit avoir une page « alerts ». */
+export function AppShell<R extends string>({
   user,
+  tagline,
+  affiliation,
+  items,
   online,
   theme,
   activeRoute,
@@ -79,7 +50,9 @@ export const AdminShell: React.FC<AdminShellProps> = ({
   onSearchChange,
   onLogout,
   children,
-}) => {
+}: AppShellProps<R | 'alerts'>) {
+  const searchLabel = items.find((i) => i.id === activeRoute)?.search;
+  const bottomItems = items.filter((i) => i.short);
   const [collapsed, setCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [passwordOpen, setPasswordOpen] = useState(false);
@@ -98,7 +71,7 @@ export const AdminShell: React.FC<AdminShellProps> = ({
                   EcoSousse
                 </p>
                 <p className="text-xs font-medium text-on-navy-muted truncate">
-                  Smart City IoT
+                  {tagline}
                 </p>
               </div>
             )}
@@ -131,7 +104,7 @@ export const AdminShell: React.FC<AdminShellProps> = ({
         </div>
 
         <nav aria-label="Navigation principale" className="flex flex-col gap-1">
-          {NAV_ITEMS.map((item) => {
+          {items.map((item) => {
             const Icon = item.icon;
             const isActive = activeRoute === item.id;
             return (
@@ -156,7 +129,7 @@ export const AdminShell: React.FC<AdminShellProps> = ({
                     <span className="text-sm font-semibold truncate">{item.label}</span>
                   )}
                 </span>
-                {item.badge && activeAlertsCount > 0 && (!collapsed || isMobile) && (
+                {item.id === 'alerts' && activeAlertsCount > 0 && (!collapsed || isMobile) && (
                   <span className="inline-flex items-center justify-center min-w-[24px] h-6 px-2 rounded-full bg-critical-red text-on-critical-red text-xs font-semibold tabular-nums shrink-0">
                     {activeAlertsCount}
                   </span>
@@ -237,7 +210,7 @@ export const AdminShell: React.FC<AdminShellProps> = ({
             >
               <Menu className="w-5 h-5" aria-hidden="true" />
             </button>
-            {activeRoute !== 'kpis' && <div className="relative w-full">
+            {searchLabel && <div className="relative w-full">
               <Search
                 className="w-4 h-4 text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2"
                 aria-hidden="true"
@@ -246,8 +219,8 @@ export const AdminShell: React.FC<AdminShellProps> = ({
                 type="search"
                 value={searchQuery}
                 onChange={(e) => onSearchChange(e.target.value)}
-                aria-label={SEARCH_PLACEHOLDERS[activeRoute]}
-                placeholder={SEARCH_PLACEHOLDERS[activeRoute]}
+                aria-label={searchLabel}
+                placeholder={searchLabel}
                 className="w-full pl-10 pr-3 py-2 rounded-xl bg-surface-container-low border border-outline text-sm text-on-surface placeholder:text-on-surface-variant/70 focus:outline-none focus:ring-2 focus:ring-smart-accent"
               />
             </div>}
@@ -273,15 +246,42 @@ export const AdminShell: React.FC<AdminShellProps> = ({
               </span>
               <div className="hidden xl:block leading-tight">
                 <p className="text-xs font-semibold whitespace-nowrap">{user.name}</p>
-                <p className="text-xs font-medium text-on-surface-variant whitespace-nowrap">Municipalité de Sousse</p>
+                <p className="text-xs font-medium text-on-surface-variant whitespace-nowrap">{affiliation}</p>
               </div>
             </div>
           </div>
         </header>
 
         <div className="flex-1 flex flex-col min-w-0">{children}</div>
+
+        {bottomItems.length > 0 && (
+          <nav
+            aria-label="Navigation rapide"
+            className="lg:hidden sticky bottom-0 z-30 px-2 py-1.5 bg-surface-container border-t border-outline-variant grid auto-cols-fr grid-flow-col gap-1"
+          >
+            {bottomItems.map(({ id, short, icon: Icon }) => (
+              <button
+                key={id}
+                type="button"
+                aria-current={activeRoute === id ? 'page' : undefined}
+                onClick={() => onNavigate(id)}
+                className={`relative flex flex-col items-center justify-center min-h-13 rounded-xl ${
+                  activeRoute === id ? 'text-primary bg-surface-container-low' : 'text-on-surface-variant'
+                }`}
+              >
+                <Icon className="w-5 h-5" aria-hidden />
+                <span className="text-xs font-semibold mt-0.5">{short}</span>
+                {id === 'alerts' && activeAlertsCount > 0 && (
+                  <span className="absolute top-1 left-1/2 ml-1.5 min-w-4.5 h-4.5 px-1 rounded-full bg-critical-red text-on-critical-red text-[11px] leading-4.5 font-semibold tabular-nums">
+                    {activeAlertsCount}
+                  </span>
+                )}
+              </button>
+            ))}
+          </nav>
+        )}
       </div>
       {passwordOpen && <ChangePasswordModal onClose={() => setPasswordOpen(false)} />}
     </div>
   );
-};
+}

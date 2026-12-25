@@ -35,6 +35,7 @@ ecobin-sousse/
 │   └── ...
 ├── ai-service/ Predictions et anomalies (Python, FastAPI)
 ├── firmware/   (vide, prevu pour le firmware des bacs IoT)
+├── hardware/   Boitier 3D du capteur (OpenSCAD, STL, guide de montage)
 ├── docs/       Documentation
 ├── docker-compose.yml
 ├── mosquitto/
@@ -48,7 +49,8 @@ Point d'entree : src/main.tsx -> src/App.tsx (choisit l'ecran selon le role).
 src/
 - hooks/useSession.ts    session (jeton, connexion, deconnexion)
 - hooks/useAppData.ts    donnees de l'API, temps reel et toutes les actions
-- hooks/useTheme.ts      mode clair / sombre
+- hooks/useTheme.ts      mode clair / sombre ; hooks/useHashRoute.ts : ecran dans l'URL
+- components/AppShell    cadre commun admin et chauffeur (menu, en-tete, recherche)
 - lib/api.ts             client HTTP ; lib/mappers.ts : JSON de l'API -> types.ts
 - lib/format.ts          dates, distances, recherche
 - components/ui/         composants partages (Button, Card, Table, FormModal...)
@@ -238,7 +240,8 @@ le reste de l'application continue.
   Donnees simulees : jamais utilisees pour l'entrainement si AI_ALLOW_SYNTHETIC=false
     (valeur de docker-compose.yml). Sinon le modele est marque « synthetic » et le
     web affiche « Mode demonstration ».
-  Developpement : ./ai-service/dev.sh ; tests : .venv/bin/python -m pytest
+  Developpement : lance par « npm run dev » du backend (scripts/start-ai.sh), ou a la
+    main avec ./ai-service/dev.sh ; tests : .venv/bin/python -m pytest
 
 6. INFRASTRUCTURE
 --------------------------------------------------------------------------------

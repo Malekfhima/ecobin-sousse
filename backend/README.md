@@ -23,6 +23,7 @@ npm run dev
 - `npm run db:init` : creation des collections et index
 - `npm run migrate` : alias de db:init
 - `npm run simulate` : simule les capteurs des bacs enregistres (`-- --fire BIN-001` : incendie)
+- `npm run wokwi` : relaie une carte simulee dans Wokwi vers le broker local (broker public, essais seulement)
 - `npm run demo:history` : 30 jours de mesures simulees pour essayer l'IA (`-- --days N`, `-- --clear` pour les retirer)
 - `npm test` : tests Vitest + Supertest (exige `mongod` ; base temporaire separee)
 - `npm run lint` : tsc --noEmit

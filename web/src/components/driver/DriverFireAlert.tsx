@@ -15,7 +15,7 @@ interface DriverFireAlertProps {
 export function DriverFireAlert({ alert, bin, onAcknowledge, onBack }: DriverFireAlertProps) {
   const [busy, setBusy] = useState(false);
   return (
-    <main className="flex-1 bg-critical-red text-on-critical-red p-6 flex flex-col justify-between gap-6">
+    <section aria-label="Alerte incendie" className="w-full max-w-2xl mx-auto flex-1 lg:flex-none rounded-2xl bg-critical-red text-on-critical-red p-6 flex flex-col justify-between gap-6">
       <div className="flex items-center justify-between gap-2">
         <button type="button" onClick={onBack} aria-label="Retour" className="w-11 h-11 rounded-full bg-white/20 flex items-center justify-center">
           <ArrowLeft className="w-5 h-5" aria-hidden />
@@ -61,6 +61,6 @@ export function DriverFireAlert({ alert, bin, onAcknowledge, onBack }: DriverFir
           </>
         )}
       </div>
-    </main>
+    </section>
   );
 }

@@ -1,32 +1,61 @@
-import { Check, CheckCircle2, Flag } from 'lucide-react';
+import { useState } from 'react';
+import { Check, CheckCircle2, Flag, Navigation, SearchX } from 'lucide-react';
+import { matches } from '../../lib/format';
 import type { Bin, CollectionRoute, DriverScreen } from '../../types';
-import { Button, Card, FillBar } from '../ui';
+import { Button, Card, EmptyState, FillBar, PageHeader, Segmented } from '../ui';
 import { BIN_STATUS, StatusBadge } from '../ui/status';
-import { DriverHeader, type StopWithBin } from './shared';
+import type { StopWithBin } from './shared';
 
 interface DriverOrderedListProps {
   route: CollectionRoute;
   stops: StopWithBin[];
+  search: string;
   collecting: string | null;
   onCollect: (bin: Bin) => void;
+  onSelectStop: (binId: string) => void;
   onNavigate: (screen: DriverScreen) => void;
 }
 
-export function DriverOrderedList({ route, stops, collecting, onCollect, onNavigate }: DriverOrderedListProps) {
+export function DriverOrderedList({ route, stops, search, collecting, onCollect, onSelectStop, onNavigate }: DriverOrderedListProps) {
+  const [filter, setFilter] = useState<'ALL' | 'TODO' | 'DONE'>('ALL');
   const done = stops.filter((s) => s.collected).length;
+  const visible = stops
+    .map((stop, i) => ({ ...stop, position: i + 1 }))
+    .filter((s) => filter === 'ALL' || s.collected === (filter === 'DONE'))
+    .filter((s) => matches(search, s.bin.id, s.bin.address, s.bin.district));
+
   return (
     <>
-      <DriverHeader route={route} title="Bacs à collecter">
-        <p className="font-headline text-lg font-bold tabular-nums shrink-0">{done} / {stops.length}</p>
-      </DriverHeader>
-      <main className="flex-1 p-4">
-        <ol className="flex flex-col gap-3">
-          {stops.map(({ bin, collected }, i) => (
+      <PageHeader title="Bacs à collecter" subtitle={`Tournée ${route.id} · Camion ${route.truckCode} · dans l’ordre de passage`}>
+        <Segmented
+          label="Filtrer les arrêts"
+          value={filter}
+          onChange={setFilter}
+          options={[
+            { value: 'ALL', label: `Tous (${stops.length})` },
+            { value: 'TODO', label: `Restants (${stops.length - done})` },
+            { value: 'DONE', label: `Collectés (${done})` },
+          ]}
+        />
+      </PageHeader>
+
+      {done === stops.length && (
+        <Card className="p-4 flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm font-semibold">Tous les bacs sont collectés.</p>
+          <Button icon={Flag} onClick={() => onNavigate('summary')}>Voir le bilan</Button>
+        </Card>
+      )}
+
+      {visible.length === 0 ? (
+        <Card><EmptyState icon={SearchX} title="Aucun arrêt" text="Modifiez la recherche ou le filtre." /></Card>
+      ) : (
+        <ol className="grid grid-cols-1 xl:grid-cols-2 gap-3">
+          {visible.map(({ bin, collected, position }) => (
             <li key={bin.id}>
-              <Card className={`p-4 flex flex-col gap-3 ${bin.status === 'FIRE' && !collected ? 'border-critical-red!' : ''}`}>
+              <Card className={`h-full p-4 flex flex-col gap-3 ${bin.status === 'FIRE' && !collected ? 'border-critical-red!' : ''}`}>
                 <div className="flex items-start gap-3">
                   <span className={`w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold shrink-0 ${collected ? 'bg-eco-green-container text-on-eco-green-container' : 'bg-navy text-on-navy'}`}>
-                    {collected ? <Check className="w-5 h-5" aria-label="Collecté" /> : i + 1}
+                    {collected ? <Check className="w-5 h-5" aria-label="Collecté" /> : position}
                   </span>
                   <div className="flex-1 min-w-0">
                     <h2 className="font-mono text-sm font-semibold">{bin.id}</h2>
@@ -36,9 +65,12 @@ export function DriverOrderedList({ route, stops, collecting, onCollect, onNavig
                 </div>
                 {!collected && (
                   <>
-                    <p className="flex items-center gap-3 text-xs font-semibold tabular-nums"><FillBar value={bin.fill} />{bin.fill}&nbsp;%</p>
+                    <div className="flex items-center gap-3 text-xs font-semibold tabular-nums"><FillBar value={bin.fill} />{bin.fill}&nbsp;%</div>
                     {route.status !== 'FINISHED' && (
-                      <Button icon={CheckCircle2} loading={collecting === bin.id} disabled={collecting !== null} onClick={() => onCollect(bin)}>Marquer collecté</Button>
+                      <div className="flex flex-wrap gap-2">
+                        <Button className="flex-1" variant="secondary" icon={Navigation} onClick={() => onSelectStop(bin.id)}>Y aller</Button>
+                        <Button className="flex-1" icon={CheckCircle2} loading={collecting === bin.id} disabled={collecting !== null} onClick={() => onCollect(bin)}>Marquer collecté</Button>
+                      </div>
                     )}
                   </>
                 )}
@@ -46,10 +78,7 @@ export function DriverOrderedList({ route, stops, collecting, onCollect, onNavig
             </li>
           ))}
         </ol>
-        {done === stops.length && (
-          <Button size="lg" icon={Flag} className="w-full mt-4" onClick={() => onNavigate('summary')}>Voir le bilan</Button>
-        )}
-      </main>
+      )}
     </>
   );
 }

@@ -8,6 +8,7 @@ tournées de collecte optimisées et signalements des habitants.
 | `backend/` | API REST, MQTT et Socket.IO (Node, Express, MongoDB) |
 | `web/` | Espace municipalité et espace chauffeur (React, Vite) |
 | `ai-service/` | Prévision du remplissage et anomalies des capteurs (Python, FastAPI) |
+| `hardware/` | Boîtier 3D du capteur : modèle OpenSCAD, fichiers STL, guide de montage |
 | `mobile/` | Application des habitants (Expo) |
 | `mosquitto/` | Configuration du broker MQTT pour Docker |
 | `docs/` | [Documentation détaillée](docs/DOCUMENTATION.txt) |
@@ -31,8 +32,9 @@ npm install
 cp .env.example .env
 npm run dev
 
-# 3. Analyse IA (facultatif) : port 8100, Python 3.13 ou plus
-./ai-service/dev.sh        # depuis la racine ; installe ses dépendances au premier lancement
+# 3. Analyse IA : port 8100, Python 3.13 ou plus
+# Démarrée automatiquement par « npm run dev » du backend (journal : ai-service/ai.log).
+# À la main, depuis la racine : ./ai-service/dev.sh
 
 # 4. Mobile
 cd mobile

@@ -23,7 +23,7 @@ export default function App() {
   return (
     <ToastProvider key={user.id}>
       {user.role === 'admin' && <AdminApp user={user} theme={theme} onLogout={logout} />}
-      {user.role === 'driver' && <DriverApp user={user} onLogout={logout} />}
+      {user.role === 'driver' && <DriverApp user={user} theme={theme} onLogout={logout} />}
       {user.role === 'citizen' && (
         <main className="min-h-screen flex flex-col items-center justify-center gap-4 p-6 text-center">
           <Recycle className="w-10 h-10 text-primary" aria-hidden />

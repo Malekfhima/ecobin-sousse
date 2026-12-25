@@ -8,7 +8,7 @@ export interface User {
 }
 
 export type AdminRoute = 'map' | 'alerts' | 'routes' | 'bins' | 'fleet' | 'reports' | 'kpis' | 'ai' | 'twin';
-export type DriverScreen = 'home' | 'list' | 'navigation' | 'fire-alert' | 'summary';
+export type DriverScreen = 'home' | 'list' | 'navigation' | 'alerts' | 'fire-alert' | 'history' | 'summary';
 
 /** [latitude, longitude] */
 export type LatLng = [number, number];

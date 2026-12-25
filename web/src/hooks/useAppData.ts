@@ -15,7 +15,7 @@ interface AppData {
   drivers: Driver[];
   trucks: Truck[];
   reports: CitizenReport[];
-  /** Toutes les tournees (admin). */
+  /** Toutes les tournees (admin) ou celles du chauffeur connecte. */
   routes: CollectionRoute[];
   /** Tournee du chauffeur connecte. */
   myRoute: CollectionRoute | null;
@@ -54,7 +54,7 @@ type Resource = keyof AppData;
 /** Un chauffeur n'a pas acces aux ressources d'administration. */
 const RESOURCES: Record<'admin' | 'driver', Resource[]> = {
   admin: ['bins', 'alerts', 'drivers', 'trucks', 'reports', 'routes', 'truckIssues', 'predictions', 'anomalies'],
-  driver: ['bins', 'alerts', 'myRoute'],
+  driver: ['bins', 'alerts', 'myRoute', 'routes'],
 };
 
 /** Ressources a recharger quand le serveur emet l'evenement. */
@@ -175,7 +175,7 @@ export function useAppData(user: User) {
       startRoute: (id: string) => mutate(api.patch(`/routes/${id}/start`), 'routes', 'myRoute'),
       finishRoute: (id: string) => mutate(api.patch(`/routes/${id}/finish`), 'routes', 'myRoute', 'drivers', 'trucks'),
       collectStop: (routeId: string, binId: string) =>
-        mutate(api.patch(`/routes/${routeId}/stops/${binId}/collect`), 'myRoute', 'bins', 'alerts'),
+        mutate(api.patch(`/routes/${routeId}/stops/${binId}/collect`), 'myRoute', 'routes', 'bins', 'alerts'),
       reportTruckIssue: (message: string) => mutate(api.post('/drivers/me/truck-issues', { message })),
     };
   }, [refresh, role]);
